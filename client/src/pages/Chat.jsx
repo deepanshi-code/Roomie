@@ -6,6 +6,7 @@ import { useSocket, useSocketEvent } from '../context/SocketContext.jsx';
 import Avatar from '../components/Avatar.jsx';
 import Icon from '../components/Icon.jsx';
 import MatchPanel, { talkingPoints } from '../components/MatchPanel.jsx';
+import ReportDialog from '../components/ReportDialog.jsx';
 import VerifiedBadge from '../components/VerifiedBadge.jsx';
 import { clockTime } from '../utils.js';
 
@@ -25,6 +26,19 @@ const ICEBREAKERS = [
 ];
 const GROUP_GAP_MS = 5 * 60 * 1000;
 
+// Words that often show up in rental and deposit scams. A match only adds a gentle reminder under
+// the message; the message itself is shown as normal.
+const SCAM_PATTERN = new RegExp(
+  [
+    'deposits?', 'advance (?:rent|amount|payment|money)', '(?:pay|paid|send) (?:it |the rent |rent )?(?:in )?advance',
+    'token (?:amount|money)', 'booking (?:amount|fee|money)', 'pay (?:first|now|upfront|up front)',
+    'send (?:the |me |us )?money', '(?:bank|money|online) transfer', 'transfer (?:the |it |me )?(?:money|amount|rent|now|first)', 'upi', 'g ?pay', 'google ?pay', 'phone ?pe', 'paytm',
+    'bank (?:account|details)', 'account (?:number|no)', 'ifsc', 'otp', 'aadhaa?r', 'pan card', 'pan number',
+  ].map((w) => `(?:^|[^a-z0-9])${w}(?=$|[^a-z0-9])`).join('|'),
+  'i',
+);
+const looksLikeMoneyAsk = (text = '') => SCAM_PATTERN.test(text);
+
 /** Messages from the same person a few minutes apart are drawn as one group. */
 function withGroups(messages) {
   return messages.map((m, i) => {
@@ -38,7 +52,7 @@ function withGroups(messages) {
 }
 
 /** One conversation: header, messages, suggestions and composer, plus the match panel beside it. */
-export default function Chat({ id, onSeen }) {
+export default function Chat({ id, onSeen, onRemoved }) {
   const { user } = useAuth();
   const socket = useSocket();
   const navigate = useNavigate();
@@ -50,6 +64,11 @@ export default function Chat({ id, onSeen }) {
   const [menu, setMenu] = useState(false);
   const [ideas, setIdeas] = useState(false);
   const [panel, setPanel] = useState(false);
+  const [reporting, setReporting] = useState(false);
+  // While the report dialog is open, a "match removed" event (e.g. caused by the report's own block)
+  // must not navigate away, or the dialog would vanish before its confirmation screen.
+  const reportingRef = useRef(false);
+  const removedWhileReporting = useRef(false);
   const scrollRef = useRef(null);
   const inputRef = useRef(null);
   const firstScroll = useRef(true);
@@ -58,7 +77,7 @@ export default function Chat({ id, onSeen }) {
 
   useEffect(() => {
     let cancelled = false;
-    setInfo(null); setMessages([]); setError(''); setMenu(false); setIdeas(false); setPanel(false); setTyping(false);
+    setInfo(null); setMessages([]); setError(''); setMenu(false); setIdeas(false); setPanel(false); setTyping(false); setReporting(false);
     firstScroll.current = true;
     Promise.all([api(`/matches/${id}`), api(`/matches/${id}/messages`)])
       .then(([m, msgs]) => { if (!cancelled) { setInfo(m); setMessages(msgs.messages); } })
@@ -99,7 +118,12 @@ export default function Chat({ id, onSeen }) {
     clearTimeout(typingTimer.current);
     typingTimer.current = setTimeout(() => setTyping(false), 2500);
   });
-  useSocketEvent('match:removed', (r) => { if (r.matchId === id) navigate('/matches'); });
+  useSocketEvent('match:removed', (r) => {
+    if (r.matchId !== id) return;
+    if (reportingRef.current) { removedWhileReporting.current = true; return; }
+    onRemoved?.(id);
+    navigate('/matches');
+  });
 
   function onType(e) {
     setText(e.target.value);
@@ -136,16 +160,47 @@ export default function Chat({ id, onSeen }) {
   async function unmatch() {
     setMenu(false);
     if (!window.confirm(`Unmatch ${info.user.name}? Your chat will be deleted.`)) return;
-    await api(`/matches/${id}`, { method: 'DELETE' });
+    try {
+      await api(`/matches/${id}`, { method: 'DELETE' });
+    } catch (err) {
+      setError(err.message);
+      return;
+    }
+    onRemoved?.(id);
     navigate('/matches');
   }
 
   async function block() {
     setMenu(false);
     if (!window.confirm(`Block ${info.user.name}? You won't see each other again.`)) return;
-    await api('/blocks', { method: 'POST', body: { userId: info.user.id } });
+    try {
+      await api('/blocks', { method: 'POST', body: { userId: info.user.id } });
+    } catch (err) {
+      setError(err.message);
+      return;
+    }
+    onRemoved?.(id);
     navigate('/matches');
   }
+
+  function openReport() {
+    setMenu(false);
+    setPanel(false);
+    reportingRef.current = true;
+    removedWhileReporting.current = false;
+    setReporting(true);
+  }
+
+  // Called when the dialog closes, with or without a report sent.
+  function closeReport(blocked = false) {
+    reportingRef.current = false;
+    setReporting(false);
+    if (blocked || removedWhileReporting.current) {
+      onRemoved?.(id);
+      navigate('/matches');
+    }
+  }
+  const reportDone = ({ blocked }) => closeReport(blocked);
 
   if (!info) {
     return (
@@ -186,6 +241,7 @@ export default function Chat({ id, onSeen }) {
                 <Link role="menuitem" to={`/users/${info.user.id}`}><Icon name="sparkle" size={18} />View comparison</Link>
                 <Link role="menuitem" to={`/agreement/${id}`}><Icon name="doc" size={18} />Roommate agreement</Link>
                 <button type="button" role="menuitem" onClick={unmatch}><Icon name="x" size={18} />Unmatch</button>
+                <button type="button" role="menuitem" onClick={openReport}><Icon name="flag" size={18} />Report</button>
                 <button type="button" role="menuitem" className="danger" onClick={block}><Icon name="ban" size={18} />Block</button>
               </div>
             )}
@@ -216,6 +272,12 @@ export default function Chat({ id, onSeen }) {
                 <p>{m.body}</p>
                 {m.last && <time dateTime={m.createdAt}>{clockTime(m.createdAt)}</time>}
               </div>
+              {m.senderId !== user.id && looksLikeMoneyAsk(m.body) && (
+                <p className="ts-scam" role="note">
+                  <Icon name="alert" size={14} />
+                  <span>Never send money, OTPs or ID documents before you've met and seen the flat. <Link to="/safety" className="link">Safety tips</Link></span>
+                </p>
+              )}
             </Fragment>
           ))}
           {typing && <div className="bubble theirs g-first g-last typing" aria-label={`${first} is typing`}><span /><span /><span /></div>}
@@ -244,8 +306,11 @@ export default function Chat({ id, onSeen }) {
 
       <div className={`panel-slot${panel ? ' open' : ''}`}>
         {panel && <button type="button" className="panel-scrim" aria-label="Close details" onClick={() => setPanel(false)} />}
-        <MatchPanel id={id} user={info.user} compatibility={info.compatibility} onPrompt={fillPrompt} onClose={() => setPanel(false)} />
+        <MatchPanel id={id} user={info.user} compatibility={info.compatibility} onPrompt={fillPrompt} onClose={() => setPanel(false)} onReport={openReport} />
       </div>
+      {reporting && (
+        <ReportDialog user={info.user} matchId={id} onClose={() => closeReport(false)} onDone={reportDone} />
+      )}
     </>
   );
 }

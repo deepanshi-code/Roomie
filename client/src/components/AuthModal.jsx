@@ -9,6 +9,7 @@ export default function AuthModal({ initialMode = 'register', note = '', onClose
   const [mode, setMode] = useState(initialMode);
   const [form, setForm] = useState({ name: '', email: '', password: '' });
   const [showPw, setShowPw] = useState(false);
+  const [agreed, setAgreed] = useState(false);
   const [error, setError] = useState('');
   const [busy, setBusy] = useState(false);
   const firstField = useRef(null);
@@ -29,7 +30,9 @@ export default function AuthModal({ initialMode = 'register', note = '', onClose
     setError('');
     setBusy(true);
     try {
-      const body = mode === 'login' ? { email: form.email, password: form.password } : form;
+      const body = mode === 'login'
+        ? { email: form.email, password: form.password }
+        : { ...form, acceptTerms: agreed === true };
       const data = await api(`/auth/${mode === 'login' ? 'login' : 'register'}`, { method: 'POST', body });
       login(data.token, data.user);
     } catch (err) {
@@ -72,8 +75,23 @@ export default function AuthModal({ initialMode = 'register', note = '', onClose
             </button>
           </span>
         </label>
+        {mode === 'register' && (
+          <div className="ts-consent">
+            <label className="ts-check">
+              <input type="checkbox" checked={agreed} onChange={(e) => setAgreed(e.target.checked)} required />
+              <span>
+                I'm 18 or older and I agree to the{' '}
+                <a href="/terms" target="_blank" rel="noopener noreferrer" className="link">Terms</a> and{' '}
+                <a href="/privacy" target="_blank" rel="noopener noreferrer" className="link">Privacy Policy</a>
+              </span>
+            </label>
+            <p className="muted small">
+              Please also read our <a href="/guidelines" target="_blank" rel="noopener noreferrer" className="link">Community Guidelines</a>.
+            </p>
+          </div>
+        )}
         {error && <p className="error-box" role="alert">{error}</p>}
-        <button className="btn btn-primary btn-block btn-lg" disabled={busy}>
+        <button className="btn btn-primary btn-block btn-lg" disabled={busy || (mode === 'register' && !agreed)}>
           {busy ? 'One sec…' : mode === 'login' ? 'Log in' : 'Create account'} {!busy && <Icon name="chevron" size={18} />}
         </button>
         <p className="muted small center" style={{ margin: 0 }}>

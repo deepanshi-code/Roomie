@@ -31,25 +31,37 @@ router.get('/discover', requireAuth, (req, res) => {
     if (verifiedOnly && !other.verified) continue;
     const comp = compatibility(me, other);
     if (!comp.eligible) continue;
-    results.push({ user: publicUser(other), compatibility: comp });
+    results.push({ user: publicUser(other, me.id), compatibility: comp });
   }
   results.sort((a, b) => b.compatibility.score - a.compatibility.score);
   res.json({ results: results.slice(0, limit), total: results.length });
 });
 
+/**
+ * Full profile + comparison. Only for people who could see it anyway: the viewer must have
+ * finished setup, and either be matched with this person or be someone this person could be shown
+ * to in Discover (same city, budgets overlap, gender preferences allow it, no dealbreaker either
+ * way). Blocked (either way), suspended or unknown people all give the same 404, so ids can't be
+ * used to probe who exists.
+ */
 router.get('/users/:id', requireAuth, (req, res) => {
   const otherId = Number(req.params.id);
   const me = getUserById(req.userId);
-  const other = getUserById(otherId);
-  if (!other || !other.onboarded || otherId === me.id || isBlockedEitherWay(me.id, otherId)) {
-    return res.status(404).json({ error: 'Profile not found' });
+  const other = Number.isInteger(otherId) ? getUserById(otherId) : null;
+  const notFound = () => res.status(404).json({ error: 'Profile not found' });
+  if (!me?.onboarded || !other || !other.onboarded || other.suspended || otherId === me.id
+    || isBlockedEitherWay(me.id, otherId)) {
+    return notFound();
   }
-  const swipe = db.prepare('SELECT action FROM swipes WHERE from_id = ? AND to_id = ?').get(me.id, otherId);
   const match = getMatchBetween(me.id, otherId);
+  const comp = compatibility(me, other);
+  if (!match && !comp.eligible) return notFound();
+
+  const swipe = db.prepare('SELECT action FROM swipes WHERE from_id = ? AND to_id = ?').get(me.id, otherId);
   const relation = match
     ? { status: 'matched', matchId: match.id }
     : { status: swipe ? (swipe.action === 'like' ? 'liked' : 'passed') : 'none' };
-  res.json({ user: publicUser(other), compatibility: compatibility(me, other), relation });
+  res.json({ user: publicUser(other, me.id), compatibility: comp, relation });
 });
 
 export default router;

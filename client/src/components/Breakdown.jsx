@@ -8,14 +8,20 @@ function marker(sim) {
   return { icon: '≠', label: 'Different', tone: 'low' };
 }
 
-/** Full, explainable comparison: summary tiles, then each category with side-by-side answers. */
+/**
+ * Full, explainable comparison: summary tiles, then each category with side-by-side answers.
+ * Category scores and ordering use only YOUR importance. How much each answer matters to the
+ * other person, and their dealbreakers, are never sent to you, so nothing here claims to show them.
+ */
 export default function Breakdown({ compatibility: c, name = 'Them' }) {
+  // The server may send the same neutral reason more than once; show each reason once.
+  const blockers = [...new Set(c.blockers ?? [])];
 
   return (
     <section className="breakdown">
       <div className="bd-head">
         <h2>How you'd live together</h2>
-        <p className="muted small">Every answer, side by side. ✓ same, ≈ close, ≠ worth a chat.</p>
+        <p className="muted small">Every answer, side by side. ✓ same, ≈ close, ≠ worth a chat. Category scores weigh each question by how much it matters to you.</p>
       </div>
 
       <div className="bd-stats">
@@ -25,10 +31,16 @@ export default function Breakdown({ compatibility: c, name = 'Them' }) {
         <div className="bd-stat"><b>{c.sharedInterests.length}</b><span>Shared interests</span></div>
       </div>
 
-      {c.blockers.length > 0 && (
+      <p className="muted small bd-private">
+        <Icon name="lock" size={14} />
+        How much each answer matters to {name}, and {name}'s dealbreakers, stay private, just like yours.
+        Fit scores are overall figures only.
+      </p>
+
+      {blockers.length > 0 && (
         <div className="blockers">
-          <b><Icon name="alert" size={16} /> Normally hidden from Discover because:</b>
-          <ul>{c.blockers.map((b) => <li key={b}>{b}</li>)}</ul>
+          <b><Icon name="alert" size={16} /> You wouldn't normally see each other in Discover:</b>
+          <ul>{blockers.map((b) => <li key={b}>{b}</li>)}</ul>
         </div>
       )}
 

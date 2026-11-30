@@ -4,6 +4,7 @@ import { useAuth } from '../context/AuthContext.jsx';
 import { useSocketEvent } from '../context/SocketContext.jsx';
 import Avatar from './Avatar.jsx';
 import Icon from './Icon.jsx';
+import SiteFooter, { ShellFooterProvider } from './SiteFooter.jsx';
 
 const NAV = [
   { to: '/discover', label: 'Discover', icon: 'discover' },
@@ -57,7 +58,9 @@ export default function Layout({ children }) {
           <span className="avatar-ring"><Avatar name={user.name} photo={user.photos?.[0]?.url} size={34} /></span>
         </Link>
       </header>
-      <main className="main">{children}</main>
+      <main className="main"><ShellFooterProvider value>{children}</ShellFooterProvider></main>
+      {/* Chat fills the screen, so the footer is left out there. */}
+      {!/^\/chat\//.test(location.pathname) && <SiteFooter shell className="ts-footer-app" />}
       {toast && (
         <button type="button" className="toast" onClick={() => { navigate(toast.to); setToast(null); }}>
           {toast.text} <span className="toast-cta">Say hi</span>

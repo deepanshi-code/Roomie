@@ -98,6 +98,36 @@ CREATE TABLE IF NOT EXISTS email_verifications (
   sent_at    INTEGER NOT NULL,
   attempts   INTEGER NOT NULL DEFAULT 0
 );
+
+-- Safety reports. Reports you filed go when your account is deleted (CASCADE); reports ABOUT you
+-- are kept for moderation but lose the link to your account (SET NULL). match_id has no foreign
+-- key on purpose: the report should survive an unmatch or block.
+CREATE TABLE IF NOT EXISTS reports (
+  id          INTEGER PRIMARY KEY AUTOINCREMENT,
+  reporter_id INTEGER NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+  reported_id INTEGER REFERENCES users(id) ON DELETE SET NULL,
+  match_id    INTEGER,
+  reason      TEXT NOT NULL,
+  details     TEXT,
+  status      TEXT NOT NULL DEFAULT 'open',
+  created_at  TEXT NOT NULL DEFAULT ${NOW}
+);
+CREATE INDEX IF NOT EXISTS idx_reports_status ON reports(status, id);
+CREATE INDEX IF NOT EXISTS idx_reports_pair ON reports(reporter_id, reported_id);
+
+-- Copy of the recent chat between reporter and reported person, taken when the report is filed
+-- (before any block removes the match and its messages). Lives and dies with its report: kept
+-- if the reported person deletes their account, deleted if the reporter deletes theirs.
+-- sender_id deliberately has no foreign key so the copy survives the sender's account deletion;
+-- DELETE /api/me sets it to NULL for the deleted account's rows.
+CREATE TABLE IF NOT EXISTS report_evidence (
+  id         INTEGER PRIMARY KEY AUTOINCREMENT,
+  report_id  INTEGER NOT NULL REFERENCES reports(id) ON DELETE CASCADE,
+  sender_id  INTEGER,
+  body       TEXT NOT NULL,
+  created_at TEXT NOT NULL
+);
+CREATE INDEX IF NOT EXISTS idx_report_evidence_report ON report_evidence(report_id, id);
 `);
 
 /** Add columns to existing databases (CREATE TABLE IF NOT EXISTS won't change an old table). */
@@ -110,6 +140,12 @@ addColumn('users', 'verified_type', 'TEXT');
 addColumn('users', 'verified_org', 'TEXT');
 addColumn('users', 'verified_at', 'TEXT');
 addColumn('users', 'show_gender', 'INTEGER NOT NULL DEFAULT 1');
+// Which Terms version the user accepted at sign-up, and when (NULL for accounts made before this).
+addColumn('users', 'terms_version', 'TEXT');
+addColumn('users', 'terms_accepted_at', 'TEXT');
+addColumn('users', 'photo_visibility', "TEXT NOT NULL DEFAULT 'everyone'");
+// Set by the moderation CLI (npm run reports -- --suspend <id>). NULL = not suspended.
+addColumn('users', 'suspended_at', 'TEXT');
 db.exec('CREATE UNIQUE INDEX IF NOT EXISTS idx_users_verified_email ON users(verified_email) WHERE verified_email IS NOT NULL');
 
 /** Run fn inside a transaction; rolls back on error. */

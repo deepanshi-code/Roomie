@@ -17,12 +17,15 @@ export default function DiscoverCard({ user, compatibility: c, stamps = null }) 
 
   return (
     <article className="dv-hero">
-      {user.photos?.length ? (
+      {!user.photosHidden && user.photos?.length ? (
         <PhotoGallery photos={user.photos} name={user.name} />
       ) : (
         <div className="pc-hero-bg" style={{ background: nameGradient(user.name) }} aria-hidden>
           <span className="pc-initials">{initials(user.name)}</span>
         </div>
+      )}
+      {user.photosHidden && (
+        <span className="ts-photos-chip"><Icon name="lock" size={13} />Photos are shared after you match</span>
       )}
       {stamps}
       <div className="score-pill" title={`${c.score}% compatible`}>

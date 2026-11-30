@@ -8,11 +8,19 @@ import Icon from './Icon.jsx';
 import ScoreRing from './ScoreRing.jsx';
 import VerifiedBadge from './VerifiedBadge.jsx';
 
-/** Questions worth raising early: real conflicts first, otherwise the answers that differ most. */
+/**
+ * Questions worth raising early: real conflicts first, otherwise the answers that differ most.
+ * `weight` only reflects how much each question matters to YOU (the other person's priorities
+ * are private), so ties are broken by what you care about.
+ */
 export function talkingPoints(compatibility) {
+  const differing = compatibility.breakdown
+    .filter((r) => r.similarity < 1)
+    .sort((a, b) => a.similarity - b.similarity || (b.weight ?? 0) - (a.weight ?? 0));
+  const cared = differing.filter((r) => (r.weight ?? 0) > 0);
   const rows = compatibility.conflicts.length
     ? compatibility.conflicts
-    : compatibility.breakdown.filter((r) => r.weight > 0 && r.similarity < 1).sort((a, b) => a.similarity - b.similarity).slice(0, 2);
+    : (cared.length ? cared : differing).slice(0, 2);
   return rows.map((r) => ({
     topic: r.question,
     category: r.category,
@@ -23,7 +31,7 @@ export function talkingPoints(compatibility) {
 }
 
 /** Right column of the chat: who they are, why you match, what to discuss, and next steps. */
-export default function MatchPanel({ id, user, compatibility, onPrompt, onClose }) {
+export default function MatchPanel({ id, user, compatibility, onPrompt, onClose, onReport }) {
   const { meta } = useAuth();
   const [agreement, setAgreement] = useState(undefined);
   useEffect(() => {
@@ -103,9 +111,15 @@ export default function MatchPanel({ id, user, compatibility, onPrompt, onClose 
           <li>Visit the flat in person before agreeing to anything.</li>
           <li>Never pay a deposit before you have seen the place.</li>
         </ul>
+        <Link to="/safety" className="ts-mp-link">More in the Safety Centre <Icon name="chevron" size={14} /></Link>
       </section>
 
       <Link to={`/users/${user.id}`} className="mp-more">See full comparison <Icon name="chevron" size={16} /></Link>
+      {onReport && (
+        <button type="button" className="ts-quiet-link ts-mp-report" onClick={onReport}>
+          <Icon name="flag" size={14} />Report a problem
+        </button>
+      )}
     </aside>
   );
 }

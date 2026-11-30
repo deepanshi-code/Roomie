@@ -1,7 +1,10 @@
 import { Router } from 'express';
 import { db, transaction } from '../db.js';
 import { emitToUser, requireAuth } from '../auth.js';
+import { blockUser, emitMatchRemoved } from '../blocking.js';
 import { compatibility } from '../matching.js';
+import { onMatchEnded } from '../photoFiles.js';
+import { limits, TOO_MANY } from '../rateLimit.js';
 import {
   getMatchBetween, getMatchForUser, getUserById, isBlockedEitherWay, publicUser,
 } from '../users.js';
@@ -23,7 +26,7 @@ router.post('/swipes', requireAuth, (req, res) => {
   if (action !== 'like' && action !== 'pass') return res.status(400).json({ error: 'Action must be like or pass' });
 
   const target = getUserById(toId);
-  if (!target?.onboarded || isBlockedEitherWay(me, toId)) return res.status(404).json({ error: 'Profile not found' });
+  if (!target?.onboarded || target.suspended || isBlockedEitherWay(me, toId)) return res.status(404).json({ error: 'Profile not found' });
 
   const matchId = transaction(() => {
     db.prepare(`
@@ -46,7 +49,7 @@ router.post('/swipes', requireAuth, (req, res) => {
     // The swiper learns about the match from this response; notify the other person live.
     const meUser = getUserById(me);
     emitToUser(req, toId, 'match:new', {
-      matchId, user: publicUser(meUser), score: compatibility(target, meUser).score,
+      matchId, user: publicUser(meUser, toId), score: compatibility(target, meUser).score,
     });
   }
   res.json({ matched: !!matchId, matchId });
@@ -63,15 +66,18 @@ router.get('/matches', requireAuth, (req, res) => {
            (SELECT sender_id  FROM messages WHERE match_id = m.id ORDER BY id DESC LIMIT 1) AS last_sender,
            (SELECT created_at FROM messages WHERE match_id = m.id ORDER BY id DESC LIMIT 1) AS last_at
     FROM matches m
-    WHERE m.user_a = ? OR m.user_b = ?
-  `).all(me.id, me.id, me.id);
+    WHERE (m.user_a = ? OR m.user_b = ?)
+      -- suspended people are hidden from their matches' lists (like a block) while suspended
+      AND NOT EXISTS (SELECT 1 FROM users s WHERE s.id = CASE WHEN m.user_a = ? THEN m.user_b ELSE m.user_a END
+                      AND s.suspended_at IS NOT NULL)
+  `).all(me.id, me.id, me.id, me.id);
 
   const matches = rows.map((r) => {
     const other = getUserById(r.other_id);
     return {
       id: r.id,
       createdAt: r.created_at,
-      user: publicUser(other),
+      user: publicUser(other, me.id),
       score: compatibility(me, other).score,
       lastMessage: r.last_body ? { body: r.last_body, senderId: r.last_sender, createdAt: r.last_at } : null,
     };
@@ -87,7 +93,7 @@ router.get('/matches/:id', requireAuth, (req, res) => {
   const other = getUserById(match.otherId);
   res.json({
     match: { id: match.id, createdAt: match.created_at },
-    user: publicUser(other),
+    user: publicUser(other, me.id),
     compatibility: compatibility(me, other),
   });
 });
@@ -107,6 +113,8 @@ router.post('/matches/:id/messages', requireAuth, (req, res) => {
   const body = typeof req.body?.body === 'string' ? req.body.body.trim() : '';
   if (!body) return res.status(400).json({ error: 'Message cannot be empty' });
   if (body.length > MAX_MESSAGE) return res.status(400).json({ error: `Message must be under ${MAX_MESSAGE} characters` });
+  // Slows down spam bursts; a person typing normally never gets near this.
+  if (!limits.message.consume(String(req.userId))) return res.status(429).json(TOO_MANY);
 
   const info = db.prepare('INSERT INTO messages (match_id, sender_id, body) VALUES (?, ?, ?)')
     .run(match.id, req.userId, body);
@@ -127,7 +135,9 @@ router.delete('/matches/:id', requireAuth, (req, res) => {
       ON CONFLICT (from_id, to_id) DO UPDATE SET action = 'pass'
     `).run(req.userId, match.otherId);
   });
-  emitToUser(req, match.otherId, 'match:removed', { matchId: match.id });
+  onMatchEnded(req.userId, match.otherId);
+  // Both sides: the other person's inbox, and the unmatcher's other open tabs.
+  emitMatchRemoved(req, match.id, req.userId, match.otherId);
   res.json({ ok: true });
 });
 
@@ -138,12 +148,7 @@ router.post('/blocks', requireAuth, (req, res) => {
   if (!Number.isInteger(otherId) || otherId === req.userId || !getUserById(otherId)) {
     return res.status(400).json({ error: 'Invalid user' });
   }
-  const match = getMatchBetween(req.userId, otherId);
-  transaction(() => {
-    db.prepare('INSERT OR IGNORE INTO blocks (blocker_id, blocked_id) VALUES (?, ?)').run(req.userId, otherId);
-    if (match) db.prepare('DELETE FROM matches WHERE id = ?').run(match.id);
-  });
-  if (match) emitToUser(req, otherId, 'match:removed', { matchId: match.id });
+  blockUser(req, req.userId, otherId);
   res.json({ ok: true });
 });
 

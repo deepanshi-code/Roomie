@@ -1,6 +1,7 @@
 import { Server } from 'socket.io';
 import { CLIENT_ORIGIN } from './config.js';
 import { verifyToken } from './auth.js';
+import { db } from './db.js';
 import { getMatchForUser } from './users.js';
 
 /**
@@ -15,6 +16,9 @@ export function attachSocket(httpServer) {
   io.use((socket, next) => {
     const userId = verifyToken(socket.handshake.auth?.token);
     if (!userId) return next(new Error('unauthorized'));
+    // Same rule as requireAuth: deleted or suspended accounts can't open a live connection.
+    const row = db.prepare('SELECT suspended_at FROM users WHERE id = ?').get(userId);
+    if (!row || row.suspended_at) return next(new Error('unauthorized'));
     socket.data.userId = userId;
     next();
   });

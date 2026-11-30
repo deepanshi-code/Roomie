@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react';
+import { Link } from 'react-router-dom';
 import AuthModal from '../components/AuthModal.jsx';
 import Icon from '../components/Icon.jsx';
 import BrowserShot from '../components/BrowserShot.jsx';
@@ -8,12 +9,14 @@ import TryIt from '../components/TryIt.jsx';
 import { useTheme } from '../context/ThemeContext.jsx';
 
 const LANDING_TOUR_KEY = 'roomie_landing_tour_seen';
+const ACCOUNT_DELETED_KEY = 'roomie_account_deleted';
+const readDeletedFlag = () => { try { return sessionStorage.getItem(ACCOUNT_DELETED_KEY) === '1'; } catch { return false; } };
 
 /** Step-by-step guide to the front page: where to click, and why. */
 const LANDING_TOUR = [
   { target: '.land-join', title: 'Start here: create your free account', text: 'Sign up with your name and email, then answer 16 quick lifestyle questions. It takes about 3 minutes.' },
   { target: '.land-cta .btn-ghost', title: 'Already have an account?', text: 'Log in here to see your matches, chats and house rules.' },
-  { target: '.land-links', title: 'Jump around the page', text: 'Try it, How it works, Screens, Features and FAQ. Each link scrolls to that part of this page.' },
+  { target: '.land-links', title: 'Jump around the page', text: 'Try it, How it works, Screens, Features, Safety and FAQ. Each link scrolls to that part of this page.' },
   { target: '#try .try-questions', title: 'Try it without signing up', text: 'Tap one answer for each of these 4 habits. This is how Roomie learns how you live.' },
   { target: '#try .try-deck', title: 'Real people near you', text: 'Each card is someone looking for a roommate. The % shows how well your habits match. You only see first names until you join.' },
   { target: '#try .try-cities', title: 'Change the city', text: 'Looking somewhere else? Pick another city to see people there.' },
@@ -63,9 +66,19 @@ const FEATURES = [
   { icon: 'chart', title: 'Scores you can actually read', text: 'See exactly where you match ("same bedtime") and what to talk about first ("guests").' },
   { icon: 'shield', title: 'Verified badges', text: 'Students and professionals can verify a college or work email. The address itself stays private.' },
   { icon: 'doc', title: 'Roommate agreement', text: 'Quiet hours, chores, guests and bills, drafted from both your answers. Edit it together and agree.' },
-  { icon: 'lock', title: 'Safety built in', text: 'Mutual-like chat, one-tap block, and meet-up tips. Your dealbreakers are never shown to anyone.' },
+  { icon: 'lock', title: 'Safety built in', text: 'Mutual-like chat, one-tap block, and meet-up tips. Your dealbreakers and how much each answer matters are never shown to other members.' },
   { icon: 'camera', title: 'Photos, minus the location', text: 'Photos are resized in your browser and their hidden GPS data is removed before upload.' },
   { icon: 'palette', title: 'Make it yours', text: 'Five themes, from Sunset to Neon, plus one that follows your device.' },
+];
+
+// Only features that exist in the app today.
+const SAFETY = [
+  { icon: 'shield', title: 'Verified email badges', text: 'Students and professionals can verify a college or work email. Others see the domain, never the address.' },
+  { icon: 'flag', title: 'Report and block', text: 'Report a profile or chat in a few taps, and block someone in one. Reports are reviewed by the people running Roomie.' },
+  { icon: 'camera', title: 'Photos only for matches', text: 'If you prefer, only people you have matched with see your photos. Everyone else sees your initials.' },
+  { icon: 'lock', title: 'Dealbreakers stay private', text: 'How much each answer matters to you, and your dealbreakers, are used for matching and never shown to other members.' },
+  { icon: 'alert', title: 'Scam warnings in chat', text: 'Messages that ask for deposits, UPI payments, OTPs or ID get a calm warning. The Safety Centre explains common rental scams.' },
+  { icon: 'doc', title: 'A written house agreement', text: 'Agree on quiet hours, chores, guests and bills in writing before you move in, so nothing is left to memory.' },
 ];
 
 const QUIZ = {
@@ -81,8 +94,8 @@ const QUIZ = {
 const FAQ = [
   { q: 'Is Roomie free?', a: 'Yes, everything is free to use right now.' },
   { q: 'How is my match score calculated?', a: 'From your 16 lifestyle answers and how much each one matters to you. It works both ways: someone only ranks high if they fit what you care about and you fit what they care about. Shared interests add a little extra. Every score comes with the reasons behind it.' },
-  { q: 'Who can see my information?', a: 'Other people see your profile, photos and lifestyle answers. Your email address, how much each answer matters to you, and your dealbreakers are never shown to anyone.' },
-  { q: 'Can strangers message me?', a: 'No. Chat only opens when you both like each other, and you can unmatch or block anyone at any time.' },
+  { q: 'Who can see my information?', a: 'People who could see you in Discover (same city, overlapping budget, gender preferences allow it) and people you have matched with can see your profile, photos and lifestyle answers. You can choose to show your photos only to people you have matched with. Logged-out visitors see only a short preview card without photos or your full name. Your email address, how much each answer matters to you, and your dealbreakers are never shown to other members.' },
+  { q: 'Can strangers message me?', a: 'No. Chat only opens when you both like each other, and you can unmatch, block or report anyone at any time.' },
   { q: 'What does the verified badge mean?', a: 'That the person confirmed they can read mail at a college or work email domain. It shows the domain (like geu.ac.in) so you can judge it yourself. It doesn\'t prove they still study or work there.' },
   { q: 'Is it only for students?', a: 'No. Anyone looking for a roommate can join, whether you have a place and need someone, or want to find a place together.' },
 ];
@@ -133,17 +146,24 @@ export default function Landing({ onReplayWelcome, initialAuth = null }) {
   const { theme, setTheme } = useTheme();
   const [showWelcome, setShowWelcome] = useState(false);
   const [showTour, setShowTour] = useState(false);
+  const [accountDeleted, setAccountDeleted] = useState(readDeletedFlag);
   useReveal();
 
-  // First visit (and not heading straight to sign-up): offer a short guided tour of this page.
+  // The "account deleted" note is shown once: clear the flag as soon as it has been read.
   useEffect(() => {
-    if (initialAuth) return undefined;
+    if (accountDeleted) { try { sessionStorage.removeItem(ACCOUNT_DELETED_KEY); } catch { /* ignore */ } }
+  }, [accountDeleted]);
+
+  // First visit (and not heading straight to sign-up): offer a short guided tour of this page.
+  // Not straight after someone has deleted their account.
+  useEffect(() => {
+    if (initialAuth || accountDeleted) return undefined;
     let seen = false;
     try { seen = localStorage.getItem(LANDING_TOUR_KEY) === '1'; } catch { /* ignore */ }
     if (seen) return undefined;
     const t = setTimeout(() => setShowWelcome(true), 900);
     return () => clearTimeout(t);
-  }, [initialAuth]);
+  }, [initialAuth, accountDeleted]);
 
   const markTourSeen = () => { try { localStorage.setItem(LANDING_TOUR_KEY, '1'); } catch { /* ignore */ } };
   const startTour = () => { setShowWelcome(false); window.scrollTo({ top: 0 }); setTimeout(() => setShowTour(true), 250); };
@@ -174,6 +194,7 @@ export default function Landing({ onReplayWelcome, initialAuth = null }) {
           <a href="#how">How it works</a>
           <a href="#screens">Screens</a>
           <a href="#features">Features</a>
+          <a href="#safety">Safety</a>
           <a href="#faq">FAQ</a>
         </nav>
         <div className="land-cta">
@@ -187,6 +208,15 @@ export default function Landing({ onReplayWelcome, initialAuth = null }) {
 
       <section className="land-hero" id="top">
         <div className="hero-copy fade-up">
+          {accountDeleted && (
+            <div className="info-box ts-deleted-note" role="status">
+              <Icon name="check" size={16} />
+              <span>Your account and data have been deleted.</span>
+              <button type="button" className="icon-btn ts-deleted-close" onClick={() => setAccountDeleted(false)} aria-label="Dismiss">
+                <Icon name="x" size={16} />
+              </button>
+            </div>
+          )}
           <span className="pill"><Icon name="home" size={15} /> Roommate matching for real life</span>
           <h1>Find a roommate you actually <span className="grad-text">vibe</span> with.</h1>
           <p className="hero-sub">
@@ -289,6 +319,29 @@ export default function Landing({ onReplayWelcome, initialAuth = null }) {
         </div>
       </section>
 
+      <section className="land-section" id="safety">
+        <div className="section-intro reveal">
+          <p className="eyebrow grad-text">Trust and safety</p>
+          <h2>Built for safety</h2>
+          <p className="muted">You're choosing someone to share a home with. These are the protections built into Roomie today.</p>
+        </div>
+        <div className="ts-safety-grid">
+          {SAFETY.map((f, i) => (
+            <div key={f.title} className="ts-safety-card card reveal" style={{ transitionDelay: `${(i % 3) * 80}ms` }}>
+              <span className="ts-safety-icon"><Icon name={f.icon} size={20} /></span>
+              <div>
+                <h3>{f.title}</h3>
+                <p className="muted small">{f.text}</p>
+              </div>
+            </div>
+          ))}
+        </div>
+        <div className="ts-safety-cta reveal">
+          <Link to="/safety" className="btn btn-ghost"><Icon name="shield" size={18} />Visit the Safety Centre</Link>
+          <span className="muted small">Tips for meeting safely, spotting rental scams and visiting a flat.</span>
+        </div>
+      </section>
+
       <section className="land-section" id="faq">
         <div className="section-intro reveal">
           <p className="eyebrow grad-text">FAQ</p>
@@ -320,7 +373,16 @@ export default function Landing({ onReplayWelcome, initialAuth = null }) {
           <button type="button" className="link" onClick={startTour}>Show me around</button>
           <button type="button" className="link" onClick={onReplayWelcome}>Replay the hello</button>
         </nav>
-        <span className="muted small">© 2026 Roomie · Made for anyone looking for a roommate</span>
+        <nav className="ts-land-policies" aria-label="Policies and safety">
+          <Link to="/safety">Safety Centre</Link>
+          <Link to="/guidelines">Community Guidelines</Link>
+          <Link to="/terms">Terms</Link>
+          <Link to="/privacy">Privacy</Link>
+        </nav>
+        <div className="ts-land-legal">
+          <span className="muted small">Roomie introduces people looking for roommates. We are not a broker or landlord.</span>
+          <span className="muted small">© {new Date().getFullYear()} Roomie</span>
+        </div>
       </footer>
 
       {showWelcome && (

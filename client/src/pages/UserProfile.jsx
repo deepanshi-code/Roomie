@@ -5,6 +5,7 @@ import { useAuth } from '../context/AuthContext.jsx';
 import Breakdown from '../components/Breakdown.jsx';
 import Icon from '../components/Icon.jsx';
 import MatchModal from '../components/MatchModal.jsx';
+import ReportDialog from '../components/ReportDialog.jsx';
 import { Basics, PfSection, PhotoFrame, identityLine } from '../components/ProfileParts.jsx';
 import ScoreRing from '../components/ScoreRing.jsx';
 import VerifiedBadge from '../components/VerifiedBadge.jsx';
@@ -19,6 +20,7 @@ export default function UserProfile() {
   const [error, setError] = useState('');
   const [match, setMatch] = useState(null);
   const [busy, setBusy] = useState(false);
+  const [reporting, setReporting] = useState(false);
 
   useEffect(() => {
     setData(null);
@@ -98,6 +100,9 @@ export default function UserProfile() {
               </div>
             )}
             {error && <p className="error-box">{error}</p>}
+            <button type="button" className="ts-quiet-link ts-pf-report" onClick={() => setReporting(true)}>
+              <Icon name="flag" size={14} />Report or block
+            </button>
           </div>
         </div>
       </aside>
@@ -137,6 +142,14 @@ export default function UserProfile() {
         <Breakdown compatibility={c} name={first} />
       </div>
       {match && <MatchModal match={match} onClose={() => setMatch(null)} />}
+      {reporting && (
+        <ReportDialog
+          user={user}
+          matchId={relation.status === 'matched' ? relation.matchId : undefined}
+          onClose={() => setReporting(false)}
+          onDone={({ blocked }) => { setReporting(false); if (blocked) navigate('/discover', { replace: true }); }}
+        />
+      )}
     </div>
   );
 }

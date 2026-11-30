@@ -13,6 +13,23 @@ export const DB_PATH = process.env.DB_PATH || path.join(SERVER_ROOT, 'data', 'ro
 export const CLIENT_ORIGIN = process.env.CLIENT_ORIGIN || 'http://localhost:5180';
 export const UPLOAD_DIR = process.env.UPLOAD_DIR || path.join(SERVER_ROOT, 'uploads');
 
+/**
+ * Express "trust proxy" setting, used so req.ip (and therefore the per-IP rate limits) is the
+ * visitor's address rather than the proxy's. Unset = not applied (req.ip is the direct peer).
+ * A whole number = how many proxies sit in front of the app (e.g. 1 behind one load balancer);
+ * 'true' trusts every X-Forwarded-For hop (only safe if the proxy overwrites that header);
+ * anything else is passed to Express as-is (e.g. 'loopback' or a subnet list).
+ */
+export function parseTrustProxy(value) {
+  const v = String(value ?? '').trim();
+  if (!v) return undefined;
+  if (/^\d+$/.test(v)) return Number(v);
+  if (v === 'true') return true;
+  if (v === 'false') return false;
+  return v;
+}
+export const TRUST_PROXY = parseTrustProxy(process.env.TRUST_PROXY);
+
 // Email for verification codes. Without SMTP_URL, codes are printed to the server console
 // (and returned to the browser outside production) so the feature works locally.
 export const SMTP_URL = process.env.SMTP_URL || '';

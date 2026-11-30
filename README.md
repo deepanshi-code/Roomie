@@ -90,6 +90,41 @@ are about **trust**.
 
 ---
 
+## Trust and safety
+
+- **Policy pages:** `/terms`, `/privacy`, `/guidelines` and `/safety` (Safety Centre with India helplines
+  112, 1930, cybercrime.gov.in and 181). Terms and Privacy are **templates written for a student project
+  and not reviewed by a lawyer**. Fill in `client/src/site.js` (operator, support email, grievance officer)
+  and get them reviewed before a public launch. The terms version lives in both `client/src/site.js` and
+  `server/src/policy.js`; keep them in step.
+- **Sign-up consent:** registering requires confirming 18+ and accepting the Terms and Privacy Policy
+  (stored as `terms_version` and `terms_accepted_at`).
+- **Report and block:** from a chat, a profile or the match panel. A report filed from a chat keeps a copy
+  of the last 50 messages, so blocking doesn't destroy the evidence.
+- **Moderation queue (CLI only):** run `npm run reports -w server` to list open reports. Add
+  `-- --close <reportId>`, `-- --suspend <userId>` or `-- --unsuspend <userId>` to act on one. Suspended
+  accounts can't log in and disappear from Discover, profiles, matches and the public preview. Nobody is
+  notified automatically when a report arrives.
+- **Privacy controls:**
+  - **Photos only for matches:** photo files get new random names when this is switched on and when a
+    match ends.
+  - **Gender:** can be hidden from your profile.
+  - **Your own data:** download it as JSON, or delete your account (password + typing DELETE). Both are
+    available during setup too.
+  - **What other people see:** never how much each answer matters to you, or your dealbreakers. A full
+    profile opens only for people who could see you in Discover, and for your matches.
+- **Scam warnings:** a message from the other person that mentions deposits, UPI, OTPs, Aadhaar and similar
+  shows a warning under it. It's a keyword check, so it can miss scams and sometimes flag harmless
+  messages.
+- **Rate limits (in memory, per process):**
+  - failed logins: per IP, per IP + email, and per email;
+  - sign-ups, messages and reports;
+  - wrong passwords on account deletion.
+
+  Behind a reverse proxy, set `TRUST_PROXY` (see `server/.env.example`) so limits use the real client IP.
+
+---
+
 ## How matching works (`server/src/matching.js`)
 
 All questions are **ordinal**: options run from one extreme to the other, so the distance between two
@@ -228,11 +263,11 @@ client/
 
 **Security notes (fix before real users):**
 - The JWT is stored in `localStorage`, which an XSS bug could read. Switch to an httpOnly, SameSite cookie.
-- There is no rate limiting on login/register (add `express-rate-limit`), and no password reset. The
-  login email itself isn't verified; only the optional college/work badge is.
-- There is no report or moderation flow yet (block exists). Uploaded photos aren't reviewed, so a
-  report button plus manual review is needed before launch.
-- Photo URLs are unguessable but not private: anyone who has a link can open it.
+- Rate limits are kept in memory (they reset on restart and aren't shared across instances). There is
+  no password reset, and the login email itself isn't verified; only the optional college/work badge is.
+- Moderation is a CLI with no admin screen, and uploaded photos aren't reviewed automatically.
+- Photo URLs are unguessable but not private: anyone who has a current link can open it until the file
+  is renamed (see Trust and safety).
 - Photos are stored on the server's disk. On most hosting platforms the disk is wiped on redeploy,
   so production needs object storage (S3, Cloudinary, Supabase Storage).
 

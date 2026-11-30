@@ -1,0 +1,200 @@
+/* Trust and safety UI: report dialog, footer, privacy settings, scam warnings. */
+
+/* ---------- Shared controls ---------- */
+.ts-reason input,
+.ts-check input {
+  appearance: auto; width: 18px; height: 18px; padding: 0; margin: 2px 0 0; border: 0; flex-shrink: 0;
+  accent-color: var(--accent); background: none; cursor: pointer;
+}
+.ts-reason input:focus-visible,
+.ts-check input:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
+
+.ts-reason {
+  display: flex; align-items: flex-start; gap: 10px; padding: 11px 14px; border-radius: var(--radius-sm);
+  border: 1px solid var(--border); background: var(--surface); font-weight: 600; font-size: 0.9rem;
+  cursor: pointer; transition: border-color 0.15s, background 0.15s;
+}
+.ts-reason:hover { border-color: color-mix(in srgb, var(--accent) 45%, var(--border)); }
+.ts-reason.on { border-color: var(--accent); background: var(--primary-soft); }
+.ts-reason:has(input:disabled) { cursor: progress; opacity: 0.75; }
+
+.ts-check { display: flex; align-items: flex-start; gap: 10px; font-weight: 600; font-size: 0.9rem; cursor: pointer; line-height: 1.45; }
+.ts-check > span { display: grid; gap: 2px; }
+.ts-check .small { font-weight: 500; }
+
+.ts-quiet-link {
+  display: inline-flex; align-items: center; gap: 6px; background: none; border: 0; padding: 4px 0;
+  color: var(--muted); font-weight: 600; font-size: 0.84rem;
+}
+.ts-quiet-link:hover { color: var(--text); text-decoration: underline; }
+.ts-quiet-link:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; border-radius: 6px; }
+
+.ts-btn-danger { background: var(--low); color: #fff; }
+.ts-btn-danger:hover:not(:disabled) { filter: brightness(1.05); }
+.ts-btn-danger-ghost { background: var(--low-soft); color: var(--low); }
+.ts-btn-danger-ghost:hover:not(:disabled) { background: color-mix(in srgb, var(--low) 18%, var(--low-soft)); }
+
+/* ---------- Report dialog ---------- */
+.modal.ts-report,
+.modal.ts-delete {
+  position: relative; text-align: left; max-width: 500px; padding: 26px 26px 22px; border-radius: var(--radius);
+  max-height: calc(100dvh - 32px); overflow-y: auto; overscroll-behavior: contain; animation: fade-up 0.2s ease;
+}
+.ts-report-form { display: grid; gap: 16px; }
+.ts-report-head { display: flex; gap: 14px; align-items: flex-start; padding-right: 36px; }
+.ts-report-head h2, .ts-report-done h2, .ts-delete h2 { margin: 0; font-size: 1.25rem; letter-spacing: -0.01em; }
+.ts-report-head p { margin: 4px 0 0; }
+.ts-report-icon {
+  display: inline-grid; place-items: center; width: 42px; height: 42px; border-radius: 14px; flex-shrink: 0;
+  background: var(--good-soft); color: var(--good);
+}
+.ts-report-icon.warn { background: var(--ok-soft); color: var(--ok); }
+.ts-report-icon.danger { background: var(--low-soft); color: var(--low); }
+.ts-reasons { border: 0; margin: 0; padding: 0; display: grid; gap: 8px; min-width: 0; }
+.ts-legend { font-weight: 700; font-size: 0.9rem; padding: 0; margin-bottom: 8px; }
+.ts-details { gap: 6px; }
+.ts-details textarea { resize: vertical; min-height: 78px; font-weight: 500; font-size: 0.92rem; }
+.ts-optional { font-weight: 500; }
+.ts-count { justify-self: end; font-size: 0.75rem; font-weight: 500; }
+.ts-report-actions { display: flex; justify-content: flex-end; flex-wrap: wrap; gap: 10px; }
+.ts-report-foot { margin: 0; text-align: center; }
+.ts-report-foot .link { font-size: inherit; }
+.ts-report .error-box { margin: 0; }
+
+.ts-report-done { display: grid; gap: 12px; }
+.ts-report-done > p { margin: 0; }
+.ts-next { list-style: none; margin: 4px 0; padding: 14px 16px; display: grid; gap: 10px; background: var(--surface-2); border-radius: var(--radius-sm); font-size: 0.9rem; }
+.ts-next li { display: flex; gap: 10px; align-items: flex-start; line-height: 1.45; }
+.ts-next li > .icon { color: var(--accent); margin-top: 2px; }
+
+/* ---------- Delete account dialog ---------- */
+.modal.ts-delete { display: grid; gap: 12px; max-width: 440px; }
+.ts-delete > p { margin: 0; }
+.ts-delete-list { margin: 0; padding-left: 20px; display: grid; gap: 4px; font-size: 0.9rem; color: var(--text); }
+.ts-delete .error-box { margin: 0; }
+
+/* ---------- Chat ---------- */
+.ts-scam {
+  align-self: flex-start; display: flex; align-items: flex-start; gap: 7px; max-width: min(72%, 560px);
+  margin: 4px 0 6px; padding: 7px 11px; border-radius: 12px; background: var(--ok-soft); color: var(--text);
+  font-size: 0.8rem; line-height: 1.4;
+}
+.ts-scam > .icon { color: var(--ok); margin-top: 1px; }
+.ts-scam .link { white-space: nowrap; }
+@media (max-width: 640px) { .ts-scam { max-width: 88%; } }
+
+.ts-mp-link { display: inline-flex; align-items: center; gap: 4px; margin-top: 8px; font-size: 0.84rem; font-weight: 700; color: var(--accent); }
+.ts-mp-link:hover { text-decoration: underline; }
+.ts-mp-report { margin-top: 4px; }
+
+/* ---------- Other person's profile ---------- */
+.ts-pf-report { justify-self: center; }
+
+/* ---------- Photos hidden until you match ---------- */
+.pf-photo-empty:has(.ts-photos-hidden) { align-content: center; gap: 14px; }
+.ts-photos-hidden {
+  margin: 0; display: inline-flex; align-items: center; gap: 6px; padding: 6px 12px; border-radius: 999px;
+  background: var(--surface); color: var(--muted); font-size: 0.8rem; font-weight: 600; box-shadow: var(--shadow);
+}
+.ts-photos-chip {
+  position: absolute; top: 16px; left: 16px; z-index: 3; display: inline-flex; align-items: center; gap: 6px;
+  padding: 6px 12px; border-radius: 999px; background: rgba(15, 20, 18, 0.55); color: #fff;
+  font-size: 0.78rem; font-weight: 600; backdrop-filter: blur(6px);
+}
+.ts-ph-short { display: none; }
+@media (max-width: 900px) {
+  /* The frame is a small square here: keep the avatar centred and put a short label along the bottom. */
+  .pf-photo-empty:has(.ts-photos-hidden) { gap: 0; }
+  .ts-photos-hidden {
+    position: absolute; left: 6px; right: 6px; bottom: 6px; justify-content: center; gap: 4px;
+    padding: 3px 6px; font-size: 0.66rem; box-shadow: none; white-space: nowrap;
+  }
+  .ts-ph-long { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+  .ts-ph-short { display: inline; }
+}
+
+/* ---------- Sign-up consent ---------- */
+.ts-consent { display: grid; gap: 6px; padding: 12px 14px; border-radius: var(--radius-sm); background: var(--surface-2); }
+.ts-consent p { margin: 0 0 0 28px; }
+.ts-consent .link { font-size: inherit; }
+
+/* ---------- Profile: privacy & account ---------- */
+.ts-radio-list { display: grid; gap: 8px; }
+.ts-link-row { display: flex; flex-wrap: wrap; gap: 8px; }
+.ts-danger-zone b { color: var(--low); }
+@media (max-width: 520px) {
+  .pf-setting.row-setting.ts-danger-zone,
+  .pf-setting.row-setting:has(.ts-link-row) { grid-template-columns: 1fr; }
+  .ts-danger-zone .btn { justify-self: start; }
+}
+
+/* ---------- Footer ---------- */
+.ts-footer {
+  max-width: 1120px; margin: 0 auto; padding: 22px 16px 28px; display: grid; justify-items: center; gap: 8px;
+  text-align: center; border-top: 1px solid var(--border); color: var(--muted); font-size: 0.84rem;
+}
+.ts-footer p { margin: 0; }
+.ts-footer-links { display: flex; flex-wrap: wrap; justify-content: center; gap: 6px 18px; font-weight: 700; }
+.ts-footer-links a { color: var(--text); }
+.ts-footer-links a:hover { color: var(--accent); text-decoration: underline; }
+.ts-footer-copy { font-size: 0.78rem; }
+.ts-footer-app { width: calc(100% - 32px); max-width: 760px; }
+.main:not(:has(.inbox)):has(+ .ts-footer-app) { padding-bottom: 40px; }
+.main:has(.pf) + .ts-footer-app,
+.main:has(.inbox) + .ts-footer-app { max-width: 1120px; }
+@media (max-width: 640px) {
+  /* Leave room for the fixed bottom navigation. */
+  .ts-footer-app { padding-bottom: 104px; }
+  .main:not(:has(.inbox)):has(+ .ts-footer-app) { padding-bottom: 28px; }
+}
+@media print { .ts-footer-app { display: none; } }
+
+/* ---------- Landing ---------- */
+.ts-safety-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 14px; }
+.ts-safety-card { display: flex; gap: 14px; align-items: flex-start; padding: 20px; box-shadow: none; }
+.ts-safety-card h3 { margin: 0 0 4px; font-size: 1rem; }
+.ts-safety-card p { margin: 0; line-height: 1.5; }
+.ts-safety-icon {
+  display: inline-grid; place-items: center; width: 40px; height: 40px; border-radius: 12px; flex-shrink: 0;
+  background: var(--primary-soft); color: var(--accent);
+}
+.ts-safety-cta { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 10px 16px; margin-top: 24px; text-align: center; }
+@media (max-width: 960px) { .ts-safety-grid { grid-template-columns: repeat(2, 1fr); } }
+@media (max-width: 640px) { .ts-safety-grid { grid-template-columns: 1fr; } }
+
+.ts-land-policies,
+.ts-land-legal { flex-basis: 100%; display: flex; flex-wrap: wrap; gap: 6px 18px; }
+.ts-land-policies { padding-top: 14px; border-top: 1px solid var(--border); font-weight: 700; font-size: 0.86rem; }
+.ts-land-policies a:hover { color: var(--accent); text-decoration: underline; }
+.ts-land-legal { justify-content: space-between; }
+@media (max-width: 640px) {
+  .ts-land-policies, .ts-land-legal { justify-content: center; text-align: center; }
+}
+
+/* Late overrides */
+.ts-consent .ts-check > span { display: block; }
+@media (max-width: 480px) {
+  .ts-report-actions .btn { flex: 1 1 auto; }
+}
+@media (max-width: 900px) {
+  .ts-photos-hidden { white-space: normal; line-height: 1.2; border-radius: 8px; font-size: 0.62rem; padding: 3px 5px; text-align: center; }
+}
+.ts-photos-chip { max-width: calc(100% - 160px); line-height: 1.25; }
+
+/* ---------- Account actions during setup, deletion notice, report evidence note ---------- */
+.ts-setup-actions { display: flex; align-items: center; gap: 8px; }
+.ts-account-menu .btn .icon { margin-right: 2px; }
+.ts-account-menu .menu { min-width: 220px; }
+.ts-account-menu .menu button:disabled { cursor: progress; opacity: 0.7; }
+.ts-menu-error { margin: 6px; font-size: 0.82rem; }
+.ts-help { margin: 8px 0 0; line-height: 1.45; }
+.ts-evidence { display: flex; gap: 8px; align-items: flex-start; margin: 0; padding: 10px 12px; border-radius: var(--radius-sm); background: var(--surface-2); line-height: 1.45; }
+.ts-evidence > .icon { flex: none; margin-top: 2px; color: var(--accent); }
+.ts-deleted-note { display: flex; align-items: center; gap: 10px; margin: 0 0 16px; max-width: 520px; }
+.ts-deleted-note > span { flex: 1; }
+.ts-deleted-close { width: 30px; height: 30px; color: inherit; background: transparent; }
+.bd-private { display: flex; gap: 8px; align-items: flex-start; margin: 0; line-height: 1.45; }
+.bd-private > .icon { flex: none; margin-top: 2px; }
+/* Keep the setup Account menu above the step strip and cards below the header. */
+.ob2-top:has(.ts-account-menu) { position: relative; z-index: 40; }
+.ts-account-menu .menu { z-index: 40; }

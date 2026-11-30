@@ -3,6 +3,7 @@ import { api } from '../api.js';
 import { Link, useLocation, useNavigate } from 'react-router-dom';
 import { useAuth } from '../context/AuthContext.jsx';
 import { THEMES, useTheme } from '../context/ThemeContext.jsx';
+import AccountActions from '../components/AccountActions.jsx';
 import Icon from '../components/Icon.jsx';
 import PhotoManager from '../components/PhotoManager.jsx';
 import { Basics, PfSection, PhotoFrame, identityLine } from '../components/ProfileParts.jsx';
@@ -16,8 +17,73 @@ const NAV = [
   ['photos', 'Photos'],
   ['lifestyle', 'Lifestyle'],
   ['verify', 'Verification'],
+  ['privacy', 'Privacy & account'],
   ['settings', 'Settings'],
 ];
+
+const PHOTO_VISIBILITY_FALLBACK = [
+  { id: 'everyone', label: 'Everyone who can see my profile' },
+  { id: 'matches', label: 'Only people I have matched with' },
+];
+
+/** Photo visibility, safety links, data download and account deletion. */
+function PrivacySection({ user, setUser, meta }) {
+  const options = meta?.photoVisibilityOptions?.length ? meta.photoVisibilityOptions : PHOTO_VISIBILITY_FALLBACK;
+  const current = user.photoVisibility ?? 'everyone';
+  const [saving, setSaving] = useState(false);
+  const [visError, setVisError] = useState('');
+  async function setVisibility(photoVisibility) {
+    if (photoVisibility === current || saving) return;
+    setSaving(true);
+    setVisError('');
+    try {
+      const r = await api('/me', { method: 'PUT', body: { photoVisibility } });
+      setUser(r.user);
+    } catch (err) {
+      setVisError(err.message);
+    } finally {
+      setSaving(false);
+    }
+  }
+
+  return (
+    <PfSection id="privacy" title="Privacy & account" subtitle="Choose who sees your photos, and take your data with you.">
+      <div className="pf-setting">
+        <div>
+          <b id="photo-vis-label">Who can see my photos</b>
+          <p className="muted small">People you've matched with can always see your photos. Others see your initials instead.</p>
+        </div>
+        <div className="ts-radio-list" role="radiogroup" aria-labelledby="photo-vis-label">
+          {options.map((o) => (
+            <label key={o.id} className={`ts-reason${current === o.id ? ' on' : ''}`}>
+              <input type="radio" name="photo-visibility" value={o.id} checked={current === o.id} disabled={saving} onChange={() => setVisibility(o.id)} />
+              <span>{o.label}</span>
+            </label>
+          ))}
+        </div>
+        <p className="muted small ts-help">
+          Switching to matches only gives your photos new links, so links shared earlier stop working.
+          Photo links someone has already opened may stay in their browser for up to an hour.
+        </p>
+        {visError && <p className="error-box" role="alert">{visError}</p>}
+      </div>
+
+      <div className="pf-setting">
+        <div>
+          <b>Staying safe</b>
+          <p className="muted small">How to spot rental scams and meet safely, and what is and isn't allowed on Roomie.</p>
+        </div>
+        <div className="ts-link-row">
+          <Link to="/safety" className="btn btn-ghost btn-sm"><Icon name="shield" size={16} />Safety Centre</Link>
+          <Link to="/guidelines" className="btn btn-ghost btn-sm"><Icon name="users" size={16} />Community Guidelines</Link>
+          <Link to="/privacy" className="btn btn-ghost btn-sm"><Icon name="lock" size={16} />Privacy Policy</Link>
+        </div>
+      </div>
+
+      <AccountActions />
+    </PfSection>
+  );
+}
 
 /** What makes a profile useful to others, and what's still missing. */
 function profileChecklist(user, meta) {
@@ -164,6 +230,8 @@ export default function Profile() {
         <PfSection id="verify" title="Verification" subtitle="A badge shows people you're a real student or professional.">
           <VerifyEmail />
         </PfSection>
+
+        <PrivacySection user={user} setUser={setUser} meta={meta} />
 
         <PfSection id="settings" title="Settings">
           <div className="pf-setting">

@@ -3,13 +3,21 @@ import Avatar from './Avatar.jsx';
 import Icon from './Icon.jsx';
 import PhotoGallery from './PhotoGallery.jsx';
 
-/** Portrait photo frame (4:5). Falls back to a quiet initials tile when there are no photos. */
+/**
+ * Portrait photo frame (4:5). Falls back to a quiet initials tile when there are no photos, or when
+ * the person shares photos only with matches (photosHidden).
+ */
 export function PhotoFrame({ user, gallery = false }) {
-  const photos = user.photos ?? [];
+  const photos = user.photosHidden ? [] : user.photos ?? [];
   return (
     <div className="pf-photo">
       {photos.length === 0 && (
-        <div className="pf-photo-empty"><Avatar name={user.name} size={112} /></div>
+        <div className="pf-photo-empty">
+          <Avatar name={user.name} size={112} />
+          {user.photosHidden && (
+            <p className="ts-photos-hidden" title="Photos are shared after you match"><Icon name="lock" size={13} /><span className="ts-ph-long">Photos are shared after you match</span><span className="ts-ph-short" aria-hidden="true">Shared after match</span></p>
+          )}
+        </div>
       )}
       {photos.length > 0 && gallery && <PhotoGallery photos={photos} name={user.name} />}
       {photos.length > 0 && !gallery && <img src={photos[0].url} alt={`${user.name}'s main photo`} />}

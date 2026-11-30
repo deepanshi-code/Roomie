@@ -8,6 +8,7 @@ import { getOnboardedUsers } from '../users.js';
  * PRIVACY: anonymous visitors only get a limited card: first name, age, occupation, area, budget,
  * housing, verified type, a few interests and the lifestyle answers used for tags/quick match.
  * Never: photos, bio, full name, email, verified email/domain, importance or dealbreakers.
+ * Suspended accounts are never listed or counted.
  * Cities with fewer than MIN_PER_CITY people are not listed, so small groups aren't singled out.
  */
 const router = Router();
@@ -39,7 +40,7 @@ function previewCard(u, index) {
 router.get('/public/preview', (req, res) => {
   const cities = db.prepare(`
     SELECT MIN(city) AS city, COUNT(*) AS count FROM users
-    WHERE onboarded = 1 AND city IS NOT NULL
+    WHERE onboarded = 1 AND suspended_at IS NULL AND city IS NOT NULL
     GROUP BY LOWER(TRIM(city)) HAVING COUNT(*) >= ? ORDER BY count DESC
   `).all(MIN_PER_CITY);
 

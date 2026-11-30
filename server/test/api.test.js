@@ -31,12 +31,12 @@ const profile = {
 };
 
 test('register → onboard → discover → mutual like → chat', async () => {
-  const a = await call('/auth/register', { method: 'POST', body: { email: 'a@test.dev', password: 'password1', name: 'A' } });
-  const b = await call('/auth/register', { method: 'POST', body: { email: 'b@test.dev', password: 'password1', name: 'B' } });
+  const a = await call('/auth/register', { method: 'POST', body: { email: 'a@test.dev', password: 'password1', name: 'A', acceptTerms: true } });
+  const b = await call('/auth/register', { method: 'POST', body: { email: 'b@test.dev', password: 'password1', name: 'B', acceptTerms: true } });
   assert.equal(a.status, 201);
   assert.equal(a.data.user.onboarded, false);
 
-  const dup = await call('/auth/register', { method: 'POST', body: { email: 'A@test.dev', password: 'password1', name: 'A2' } });
+  const dup = await call('/auth/register', { method: 'POST', body: { email: 'A@test.dev', password: 'password1', name: 'A2', acceptTerms: true } });
   assert.equal(dup.status, 409, 'emails are case-insensitive');
 
   const badLogin = await call('/auth/login', { method: 'POST', body: { email: 'a@test.dev', password: 'nope' } });
@@ -76,7 +76,7 @@ test('register → onboard → discover → mutual like → chat', async () => {
   assert.equal(list.data.matches[0].lastMessage.body, 'Hi!');
 
   // A third user cannot read the chat.
-  const c = await call('/auth/register', { method: 'POST', body: { email: 'c@test.dev', password: 'password1', name: 'C' } });
+  const c = await call('/auth/register', { method: 'POST', body: { email: 'c@test.dev', password: 'password1', name: 'C', acceptTerms: true } });
   assert.equal((await call(`/matches/${matchId}/messages`, { token: c.data.token })).status, 404);
 
   // Blocking removes the match.
@@ -87,7 +87,7 @@ test('register → onboard → discover → mutual like → chat', async () => {
 
 test('roommate agreement: generate → edit resets → both agree → stale version rejected', async () => {
   const mk = async (email) => {
-    const r = await call('/auth/register', { method: 'POST', body: { email, password: 'password1', name: email[0].toUpperCase() } });
+    const r = await call('/auth/register', { method: 'POST', body: { email, password: 'password1', name: email[0].toUpperCase(), acceptTerms: true } });
     await call('/me', { method: 'PUT', token: r.data.token, body: profile });
     return r.data;
   };
@@ -136,7 +136,7 @@ test('roommate agreement: generate → edit resets → both agree → stale vers
 });
 
 test('profile validation rejects bad input', async () => {
-  const r = await call('/auth/register', { method: 'POST', body: { email: 'v@test.dev', password: 'password1', name: 'V' } });
+  const r = await call('/auth/register', { method: 'POST', body: { email: 'v@test.dev', password: 'password1', name: 'V', acceptTerms: true } });
   const res = await call('/me', { method: 'PUT', token: r.data.token, body: { age: 12, budgetMin: 9000, budgetMax: 100 } });
   assert.equal(res.status, 400);
   assert.ok(res.data.errors.length >= 2);
@@ -145,7 +145,7 @@ test('profile validation rejects bad input', async () => {
 
 test('hidden gender is never sent to others but still used for matching', async () => {
   const mk = async (email) => {
-    const r = await call('/auth/register', { method: 'POST', body: { email, password: 'password1', name: email[0].toUpperCase() } });
+    const r = await call('/auth/register', { method: 'POST', body: { email, password: 'password1', name: email[0].toUpperCase(), acceptTerms: true } });
     return { id: r.data.user.id, token: r.data.token };
   };
   const h = await mk('hide@test.dev');

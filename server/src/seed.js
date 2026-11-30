@@ -9,6 +9,7 @@ import path from 'node:path';
 import bcrypt from 'bcryptjs';
 import { UPLOAD_DIR } from './config.js';
 import { db, transaction } from './db.js';
+import { TERMS_VERSION } from './policy.js';
 import { QUESTIONS } from './questions.js';
 
 const SEED_PASSWORD = 'demo1234';
@@ -119,12 +120,13 @@ const ids = transaction(() => {
   for (const { filename } of db.prepare('SELECT filename FROM photos').all()) {
     fs.rmSync(path.join(UPLOAD_DIR, filename), { force: true });
   }
-  db.exec(`DELETE FROM photos; DELETE FROM email_verifications; DELETE FROM agreements; DELETE FROM messages; DELETE FROM matches; DELETE FROM swipes; DELETE FROM blocks; DELETE FROM users;
+  db.exec(`DELETE FROM report_evidence; DELETE FROM reports; DELETE FROM photos; DELETE FROM email_verifications; DELETE FROM agreements; DELETE FROM messages; DELETE FROM matches; DELETE FROM swipes; DELETE FROM blocks; DELETE FROM users;
            DELETE FROM sqlite_sequence;`);
   const insert = db.prepare(`
     INSERT INTO users (email, password_hash, name, age, gender, city, area, budget_min, budget_max, move_in,
-                       housing, gender_pref, occupation, bio, interests, answers, onboarded)
-    VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, 1)
+                       housing, gender_pref, occupation, bio, interests, answers, onboarded,
+                       terms_version, terms_accepted_at, photo_visibility)
+    VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, 1, '${TERMS_VERSION}', strftime('%Y-%m-%dT%H:%M:%fZ','now'), 'everyone')
   `);
 
   // The demo account: a balanced-ish student in Dehradun.

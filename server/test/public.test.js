@@ -27,7 +27,7 @@ const call = async (p, opts = {}) => {
 
 async function makeUser(name, city) {
   const email = `${name.toLowerCase().replace(/\s+/g, '.')}@test.dev`;
-  const r = await call('/auth/register', { method: 'POST', body: { email, password: 'password1', name } });
+  const r = await call('/auth/register', { method: 'POST', body: { email, password: 'password1', name, acceptTerms: true } });
   await call('/me', {
     method: 'PUT', token: r.data.token,
     body: {

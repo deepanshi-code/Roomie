@@ -27,6 +27,10 @@ export function rowToUser(row) {
     // Public badge: the type and the email's domain, never the address itself.
     verified: row.verified_type ? { type: row.verified_type, org: row.verified_org, at: row.verified_at } : null,
     verifiedEmail: row.verified_email ?? null,
+    photoVisibility: row.photo_visibility || 'everyone',
+    termsVersion: row.terms_version ?? null,
+    termsAcceptedAt: row.terms_accepted_at ?? null,
+    suspended: !!row.suspended_at,
   };
 }
 
@@ -36,21 +40,36 @@ export function getPhotos(userId) {
     .map((p) => ({ id: p.id, url: `/uploads/${p.filename}` }));
 }
 
-/** What other users may see. Emails and raw answers (importance, dealbreakers) stay private. */
-export function publicUser(user) {
+/**
+ * What `viewerId` may see of `user`. Emails, raw answers (importance, dealbreakers) and private
+ * settings stay private. Every route or socket event that sends another person's profile must go
+ * through this, with the viewer's id, so photo privacy can't be bypassed.
+ */
+export function publicUser(user, viewerId) {
   if (!user) return null;
   // eslint-disable-next-line no-unused-vars
-  const { email, answers, verifiedEmail, showGender, ...rest } = user;
+  const {
+    email, answers, verifiedEmail, showGender, photoVisibility, termsVersion, termsAcceptedAt, suspended, ...rest
+  } = user;
   // Hidden gender is still used for matching (e.g. "same gender only"), but never sent to others.
-  return showGender ? rest : { ...rest, gender: null };
+  if (!showGender) rest.gender = null;
+  // "Only my matches" photos: without a match (or without a known viewer) send none.
+  const hide = photoVisibility === 'matches'
+    && !(Number.isInteger(viewerId) && viewerId !== user.id && getMatchBetween(viewerId, user.id));
+  return hide ? { ...rest, photos: [], photosHidden: true } : { ...rest, photosHidden: false };
 }
 
 export function getUserById(id) {
   return rowToUser(db.prepare('SELECT * FROM users WHERE id = ?').get(id));
 }
 
+/** Everyone who can appear to others: finished setup and not suspended. */
 export function getOnboardedUsers() {
-  return db.prepare('SELECT * FROM users WHERE onboarded = 1').all().map(rowToUser);
+  return db.prepare('SELECT * FROM users WHERE onboarded = 1 AND suspended_at IS NULL').all().map(rowToUser);
+}
+
+export function isSuspended(id) {
+  return !!db.prepare('SELECT suspended_at FROM users WHERE id = ?').get(id)?.suspended_at;
 }
 
 export function isProfileComplete(u) {
@@ -66,11 +85,23 @@ export function isBlockedEitherWay(a, b) {
   ).get(a, b, b, a);
 }
 
-/** Returns the match row if `userId` is part of it, else null. */
-export function getMatchForUser(matchId, userId) {
+/**
+ * Returns the match row if `userId` is part of it, else null. Ignores suspension: only for code
+ * that must see every match (e.g. copying report evidence). Routes use getMatchForUser.
+ */
+export function getAnyMatchForUser(matchId, userId) {
   const m = db.prepare('SELECT * FROM matches WHERE id = ?').get(matchId);
   if (!m || (m.user_a !== userId && m.user_b !== userId)) return null;
   return { ...m, otherId: m.user_a === userId ? m.user_b : m.user_a };
+}
+
+/**
+ * Returns the match row if `userId` is part of it, else null. A match with a suspended person is
+ * hidden (like a block) so chat, agreement and match details are unavailable while suspended.
+ */
+export function getMatchForUser(matchId, userId) {
+  const m = getAnyMatchForUser(matchId, userId);
+  return m && !isSuspended(m.otherId) ? m : null;
 }
 
 export function getMatchBetween(a, b) {

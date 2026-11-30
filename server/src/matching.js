@@ -27,6 +27,8 @@ export const IMPORTANCE_WEIGHTS = [0, 1, 3, 8];
 export const DEALBREAKER_TOLERANCE = 1;
 export const INTEREST_WEIGHT = 0.15;
 export const INTEREST_SATURATION = 3; // sharing 3+ interests = full interest score
+/** Shown instead of naming the other person's dealbreaker (which stays private). */
+export const THEIR_MUST_HAVE = 'Not a fit on one of their must-haves';
 
 const isAnswered = (ans) => !!ans && Number.isInteger(ans.value);
 const norm = (s) => String(s ?? '').trim().toLowerCase();
@@ -88,7 +90,12 @@ export function sharedInterests(a, b) {
   return (a.interests ?? []).filter((i) => theirs.has(norm(i)));
 }
 
-/** Full compatibility report, written from the viewer's point of view. */
+/**
+ * Full compatibility report, written from the viewer's point of view.
+ * PRIVACY: everything per-question (weights, strengths/conflicts order, category scores, blockers)
+ * uses only the viewer's own importance and dealbreakers. The other person's preferences only
+ * reach the viewer through the aggregate numbers (score, lifestyle, fitsThem, eligible).
+ */
 export function compatibility(viewer, other) {
   const fitsYou = directionalScore(viewer, other);
   const fitsThem = directionalScore(other, viewer);
@@ -110,7 +117,9 @@ export function compatibility(viewer, other) {
       you: q.options[va.value],
       them: q.options[vb.value],
       similarity: Math.round(optionSimilarity(q, va.value, vb.value) * 100) / 100,
-      weight: (IMPORTANCE_WEIGHTS[va.importance] ?? 0) + (IMPORTANCE_WEIGHTS[vb.importance] ?? 0),
+      // PRIVACY: only the VIEWER's own importance. The other person's importance must never be
+      // sent (or be inferable from a row), so it is not part of the weight.
+      weight: IMPORTANCE_WEIGHTS[va.importance] ?? 0,
     });
   }
 
@@ -131,11 +140,14 @@ export function compatibility(viewer, other) {
     .sort((x, y) => y.weight - x.weight || x.similarity - y.similarity)
     .slice(0, 3);
 
+  // PRIVACY: the viewer's own dealbreakers are named; the other person's are not. If one of
+  // theirs rules the pair out, a single neutral reason is given without saying which question.
   const dealbreakers = findDealbreakers(viewer, other);
   const blockers = [
     ...checkBasics(viewer, other),
-    ...dealbreakers.map((d) => `${d.by === 'you' ? 'Your' : 'Their'} dealbreaker: ${d.question}`),
+    ...dealbreakers.filter((d) => d.by === 'you').map((d) => `Your dealbreaker: ${d.question}`),
   ];
+  if (dealbreakers.some((d) => d.by === 'them')) blockers.push(THEIR_MUST_HAVE);
 
   return {
     score,

@@ -47,7 +47,7 @@ const upload = (token, buf, name = 'x.png', type = 'image/png') => {
   return call('/api/me/photos', { method: 'POST', token, form });
 };
 async function register(email) {
-  const r = await call('/api/auth/register', { method: 'POST', body: { email, password: 'password1', name: email.split('@')[0] } });
+  const r = await call('/api/auth/register', { method: 'POST', body: { email, password: 'password1', name: email.split('@')[0], acceptTerms: true } });
   return r.data;
 }
 
@@ -110,6 +110,7 @@ test('photos: upload, type check, limit, reorder, delete, ownership', async () =
   for (const p of ['/api/uploads/../../package.json', '/uploads/..%2f..%2fpackage.json', '/uploads/%2e%2e/%2e%2e/package.json']) {
     const r = await call(p);
     assert.notEqual(r.data.name, 'roomie-server', `traversal leaked package.json via ${p}`);
+    if (p.startsWith('/uploads/')) assert.equal(r.status, 404, `rejected upload path answered as missing: ${p}`);
   }
 });
 

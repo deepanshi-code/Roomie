@@ -89,3 +89,39 @@ test('interest weight caps at saturation', () => {
   assert.equal(c.lifestyle, 100);
   assert.equal(c.score, Math.round(100 * (1 - INTEREST_WEIGHT)));
 });
+
+/* ------------- privacy: the other person's importance and dealbreakers ------------- */
+
+test('breakdown weights come only from the viewer, so the other side\'s importance is not inferable', () => {
+  const viewer = makeUser({}, { importance: 1 });
+  viewer.answers.sleep.importance = 3;
+  const caresLittle = makeUser({}, { importance: 0 });
+  const caresLots = makeUser({}, { importance: 3 });
+  caresLots.answers.guests.importance = 1;
+  const strip = (c) => ({
+    breakdown: c.breakdown, categories: c.categories, strengths: c.strengths, conflicts: c.conflicts, blockers: c.blockers,
+  });
+  // Same answers, very different importance on the other side: every per-question field is identical.
+  assert.deepEqual(strip(compatibility(viewer, caresLittle)), strip(compatibility(viewer, caresLots)));
+  const rows = compatibility(viewer, caresLots).breakdown;
+  assert.equal(rows.find((r) => r.questionId === 'sleep').weight, 8, "viewer's 'very important'");
+  assert.equal(rows.find((r) => r.questionId === 'guests').weight, 1, "viewer's 'a little'");
+});
+
+test('blockers name only your own dealbreakers; theirs get one neutral reason', () => {
+  const smoker = makeUser();
+  smoker.answers.smoking.value = 3;
+  const strict = makeUser({}, { dealbreaker: true }); // smoking = 0, dealbreaker
+  strict.answers.pets.dealbreaker = true;
+  strict.answers.pets.value = 0;
+  smoker.answers.pets.value = 3;
+
+  const mine = compatibility(strict, smoker);
+  assert.equal(mine.eligible, false);
+  assert.deepEqual(mine.blockers.sort(), ['Your dealbreaker: Pets', 'Your dealbreaker: Smoking'].sort());
+
+  const theirs = compatibility(smoker, strict);
+  assert.equal(theirs.eligible, false);
+  assert.deepEqual(theirs.blockers, ['Not a fit on one of their must-haves'], 'one reason, no question named');
+  assert.equal(JSON.stringify(theirs.blockers).includes('Smoking'), false);
+});

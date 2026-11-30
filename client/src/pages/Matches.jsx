@@ -28,6 +28,13 @@ export default function Matches() {
   useSocketEvent('match:new', load);
   useSocketEvent('match:removed', load);
 
+  // Drop a chat from the list straight away after unmatch, block or report-and-block, then
+  // re-fetch to be sure, rather than waiting for the match:removed socket event.
+  const onRemoved = useCallback((id) => {
+    setMatches((list) => (list ? list.filter((m) => m.id !== id) : list));
+    load();
+  }, [load]);
+
   const onSeen = useCallback((id, createdAt) => setSeen(markSeen(user.id, id, createdAt)), [user.id]);
 
   if (!matches) return <div className="center-pad">{error ? <p className="error-box">{error}</p> : <div className="spinner" />}</div>;
@@ -47,7 +54,7 @@ export default function Matches() {
     <div className={`inbox${activeId ? ' in-chat' : ''}`}>
       <InboxList matches={matches} userId={user.id} seen={seen} activeId={activeId} />
       {activeId ? (
-        <Chat key={activeId} id={activeId} onSeen={onSeen} />
+        <Chat key={activeId} id={activeId} onSeen={onSeen} onRemoved={onRemoved} />
       ) : (
         <section className="chat-pane card inbox-placeholder">
           <span className="icon-badge big"><Icon name="chat" size={30} /></span>

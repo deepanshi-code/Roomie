@@ -2,6 +2,7 @@ import { useMemo, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { api } from '../api.js';
 import { useAuth } from '../context/AuthContext.jsx';
+import { AccountMenu } from '../components/AccountActions.jsx';
 import Icon from '../components/Icon.jsx';
 import PhotoManager from '../components/PhotoManager.jsx';
 import VibeList from '../components/VibeList.jsx';
@@ -208,7 +209,12 @@ export default function Onboarding({ mode }) {
         )}
         {editing
           ? <button type="button" className="btn btn-ghost btn-sm" onClick={() => navigate('/profile')}>Cancel</button>
-          : <button type="button" className="btn btn-ghost btn-sm" onClick={logout}>Log out</button>}
+          : (
+            <div className="ts-setup-actions">
+              <AccountMenu />
+              <button type="button" className="btn btn-ghost btn-sm" onClick={logout}>Log out</button>
+            </div>
+          )}
       </header>
 
       <div className="ob2-layout">

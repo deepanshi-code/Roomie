@@ -1,3 +1,4 @@
+import { PHOTO_VISIBILITY_IDS } from './policy.js';
 import { GENDERS, GENDER_PREFS, HOUSING, IMPORTANCE_LABELS, QUESTION_MAP } from './questions.js';
 
 const ids = (list) => list.map((x) => x.id);
@@ -50,6 +51,7 @@ export function validateProfileUpdate(body = {}) {
     if (typeof body.showGender === 'boolean') data.showGender = body.showGender;
     else errors.push('Show gender must be true or false');
   }
+  if (has('photoVisibility')) data.photoVisibility = oneOf(body.photoVisibility, 'Photo visibility', PHOTO_VISIBILITY_IDS, errors);
   if (has('genderPref')) data.genderPref = oneOf(body.genderPref, 'Roommate gender preference', ids(GENDER_PREFS), errors);
   if (has('occupation')) data.occupation = str(body.occupation, 'Occupation', { max: 80 }, errors);
   if (has('bio')) data.bio = str(body.bio, 'Bio', { max: 500 }, errors);
