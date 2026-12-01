@@ -1,3 +1,4 @@
+import { getListingByUser } from '../listings.js';
 import { Router } from 'express';
 import { db } from '../db.js';
 import { getOnboardedUsers } from '../users.js';
@@ -15,6 +16,12 @@ const router = Router();
 const MIN_PER_CITY = 3;
 const MAX_PEOPLE = 12;
 const PREVIEW_QUESTIONS = ['sleep', 'dishes', 'guests', 'smoking', 'tidiness', 'social', 'noise', 'diet', 'pets', 'homeTime', 'cooking'];
+
+function listingPreview(userId) {
+  const l = getListingByUser(userId);
+  if (!l || l.status !== 'active') return null;
+  return { kind: l.kind, title: l.title, rent: l.rent, flatType: l.flatType, roomType: l.roomType, furnishing: l.furnishing, availableFrom: l.availableFrom };
+}
 
 function previewCard(u, index) {
   const values = {};
@@ -34,6 +41,8 @@ function previewCard(u, index) {
     verified: u.verified ? u.verified.type : null,
     interests: (u.interests ?? []).slice(0, 4),
     values,
+    // The listing's headline facts only: no description and no photos of the place.
+    listing: listingPreview(u.id),
   };
 }
 

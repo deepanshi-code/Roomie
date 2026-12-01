@@ -14,18 +14,16 @@ const readDeletedFlag = () => { try { return sessionStorage.getItem(ACCOUNT_DELE
 
 /** Step-by-step guide to the front page: where to click, and why. */
 const LANDING_TOUR = [
-  { target: '.land-join', title: 'Start here: create your free account', text: 'Sign up with your name and email, then answer 16 quick lifestyle questions. It takes about 3 minutes.' },
-  { target: '.land-cta .btn-ghost', title: 'Already have an account?', text: 'Log in here to see your matches, chats and house rules.' },
+  { target: '.land-join', title: 'Start here: create your free account', text: 'Sign up, answer 22 quick habit questions, then post your listing: a room you have, or what you are looking for.' },
+  { target: '.land-cta .btn-ghost', title: 'Already have an account?', text: 'Log in to see listings, your requests and messages.' },
   { target: '.land-links', title: 'Jump around the page', text: 'Try it, How it works, Screens, Features, Safety and FAQ. Each link scrolls to that part of this page.' },
-  { target: '#try .try-questions', title: 'Try it without signing up', text: 'Tap one answer for each of these 4 habits. This is how Roomie learns how you live.' },
-  { target: '#try .try-deck', title: 'Real people near you', text: 'Each card is someone looking for a roommate. The % shows how well your habits match. You only see first names until you join.' },
-  { target: '#try .try-cities', title: 'Change the city', text: 'Looking somewhere else? Pick another city to see people there.' },
-  { target: '#try .btn-round.like', title: 'Like someone you could live with', text: "We'll ask you to sign up first, so they can see your like. If they like you back, you can chat." },
-  { target: '#try .btn-round.pass', title: 'Not a fit? Pass', text: "Nobody is told. You'll simply see the next person." },
-  { target: '#how .step-row', title: 'What happens after you sign up', text: 'Four steps, shown with real screens: questions, swiping, chatting, and agreeing on house rules.' },
-  { target: '.land-cta .icon-btn', title: 'Light or dark', text: 'Switch the look whenever you like. You can pick from more themes after you join.' },
-  { target: '#faq .faq', title: 'Still have questions?', text: 'Cost, privacy, verification and who can message you are all answered here.' },
-  { target: '.land-final-btn', title: "Ready when you are", text: "Create your account and see who you'd actually get along with." },
+  { target: '#try .try-questions', title: 'Try it without signing up', text: 'Tap one answer for each of these 4 habits. Listings below are then sorted by how well daily life would fit.' },
+  { target: '#try .try-grid', title: 'Real listings near you', text: 'Rooms on offer and people looking for a room. You only see first names and the basics until you join.' },
+  { target: '#try .try-cities', title: 'Change the city', text: 'Looking somewhere else? Pick another city.' },
+  { target: '#how .step-row', title: 'What happens after you sign up', text: 'Four steps, shown with real screens: your answers, your listing, requests, and chat with a house agreement.' },
+  { target: '.land-cta .icon-btn', title: 'Light or dark', text: 'Switch the look whenever you like.' },
+  { target: '#faq .faq', title: 'Still have questions?', text: 'Cost, privacy, verification and who can contact you are all answered here.' },
+  { target: '.land-final-btn', title: 'Ready when you are', text: 'Create your account and post your listing.' },
 ];
 
 const PROBLEMS = [
@@ -36,46 +34,46 @@ const PROBLEMS = [
 ];
 
 const STEPS = [
-  { icon: 'doc', shot: 'onboarding', title: 'Answer 16 quick questions', text: 'Sleep, cleanliness, guests, food and money, one tap per answer. About 3 minutes. You also choose how much each one matters and what\'s a dealbreaker.' },
-  { icon: 'target', shot: 'discover', title: 'Swipe on real compatibility', text: 'People near you are ranked by how well your lifestyles fit. Swipe right or tap the thumbs-up if you could live with them, left to pass.' },
-  { icon: 'chat', shot: 'chat', title: 'Chat after a mutual like', text: 'Nobody can message you unless you both said yes. Icebreakers, meet-up safety tips and "things to talk about" are built into every chat.' },
-  { icon: 'check', shot: 'agreement', title: 'Agree on house rules', text: 'Roomie drafts quiet hours, chores, guests and bills from both your answers. Edit them together, then both tap "I agree".' },
+  { icon: 'doc', shot: 'onboarding', title: 'Answer 22 quick questions', text: 'Sleep, cleanliness, guests, food and money, one tap per answer. About 4 minutes. You also choose how much each one matters and what is a dealbreaker.' },
+  { icon: 'building', shot: 'browse', title: 'Post your listing, browse others', text: 'List a room you have (rent, flat, furnishing, photos) or say what you are looking for. Browse listings with filters for budget, move-in date, room type and household.' },
+  { icon: 'inbox', shot: 'requests', title: 'Send a request with a note', text: 'Introduce yourself in a few lines. The other person sees your profile, your note and your habit fit, then accepts or declines. Nobody can message you out of the blue.' },
+  { icon: 'check', shot: 'agreement', title: 'Chat and agree on house rules', text: 'Once accepted, chat opens with your note as the first message. Roomie drafts quiet hours, chores, guests and bills from both your answers for you to agree on.' },
 ];
 
 const PAGES = {
-  discover: { title: 'Discover', path: '/discover' },
+  browse: { title: 'Browse listings', path: '/browse' },
+  listing: { title: 'Room in Dalanwala', path: '/listings/5' },
+  requests: { title: 'Requests', path: '/requests' },
   compare: { title: 'Kabir · Comparison', path: '/users/kabir' },
-  match: { title: 'You both said yes', path: '/users/kabir' },
-  chat: { title: 'Chat with Ishita', path: '/chat' },
+  chat: { title: 'Messages', path: '/messages' },
   agreement: { title: 'House rules', path: '/agreement' },
   onboarding: { title: 'Edit profile', path: '/profile/edit' },
-  profile: { title: 'Your profile', path: '/profile' },
+  mylisting: { title: 'Your listing', path: '/listing' },
 };
 
 const GALLERY = [
-  { name: 'discover', title: 'Discover', text: 'Swipe through people ranked by compatibility.' },
-  { name: 'compare', title: 'Full comparison', text: 'Every answer side by side, with ✓ same and ≠ different.' },
-  { name: 'match', title: 'You both said yes', text: 'When you both like each other, chat opens up.' },
-  { name: 'chat', title: 'Chat', text: 'Icebreakers, safety tips and real-time messages.' },
+  { name: 'browse', title: 'Browse', text: 'Rooms and people looking, with filters and habit fit.' },
+  { name: 'listing', title: 'A listing', text: 'Rent, the place, the person and how you would live together.' },
+  { name: 'requests', title: 'Requests', text: 'A short note, then accept or decline.' },
+  { name: 'chat', title: 'Messages', text: 'Chat opens after a request is accepted.' },
   { name: 'agreement', title: 'House rules', text: 'An agreement drafted from both your answers.' },
-  { name: 'onboarding', title: 'Lifestyle questions', text: 'One tap per answer, about 3 minutes in total.' },
-  { name: 'profile', title: 'Your profile', text: 'Photos, verified badge, lifestyle tags and themes.' },
+  { name: 'mylisting', title: 'Your listing', text: 'Room details and photos, or what you are looking for.' },
 ];
 
 const FEATURES = [
-  { icon: 'chart', title: 'Scores you can actually read', text: 'See exactly where you match ("same bedtime") and what to talk about first ("guests").' },
+  { icon: 'building', title: 'Listings with the details that matter', text: 'Rent, deposit, flat type, furnishing, who lives there, amenities and photos of the place.' },
+  { icon: 'chart', title: 'Habit fit you can read', text: 'Every listing shows where your daily habits agree ("same bedtime") and what to talk about first ("guests").' },
+  { icon: 'inbox', title: 'Requests, not cold messages', text: 'People introduce themselves with a note. You decide who you talk to.' },
   { icon: 'shield', title: 'Verified badges', text: 'Students and professionals can verify a college or work email. The address itself stays private.' },
   { icon: 'doc', title: 'Roommate agreement', text: 'Quiet hours, chores, guests and bills, drafted from both your answers. Edit it together and agree.' },
-  { icon: 'lock', title: 'Safety built in', text: 'Mutual-like chat, one-tap block, and meet-up tips. Your dealbreakers and how much each answer matters are never shown to other members.' },
-  { icon: 'camera', title: 'Photos, minus the location', text: 'Photos are resized in your browser and their hidden GPS data is removed before upload.' },
-  { icon: 'palette', title: 'Make it yours', text: 'Five themes, from Sunset to Neon, plus one that follows your device.' },
+  { icon: 'bookmark', title: 'Save and compare', text: 'Bookmark listings, hide the ones that are not for you, and come back to your shortlist.' },
 ];
 
 // Only features that exist in the app today.
 const SAFETY = [
   { icon: 'shield', title: 'Verified email badges', text: 'Students and professionals can verify a college or work email. Others see the domain, never the address.' },
-  { icon: 'flag', title: 'Report and block', text: 'Report a profile or chat in a few taps, and block someone in one. Reports are reviewed by the people running Roomie.' },
-  { icon: 'camera', title: 'Photos only for matches', text: 'If you prefer, only people you have matched with see your photos. Everyone else sees your initials.' },
+  { icon: 'flag', title: 'Report and block', text: 'Report a listing, profile or chat in a few taps, and block someone in one. Reports are reviewed by the people running Roomie.' },
+  { icon: 'camera', title: 'Your photos, your choice', text: 'If you prefer, only people you are connected with see your personal photos. Everyone else sees your initials.' },
   { icon: 'lock', title: 'Dealbreakers stay private', text: 'How much each answer matters to you, and your dealbreakers, are used for matching and never shown to other members.' },
   { icon: 'alert', title: 'Scam warnings in chat', text: 'Messages that ask for deposits, UPI payments, OTPs or ID get a calm warning. The Safety Centre explains common rental scams.' },
   { icon: 'doc', title: 'A written house agreement', text: 'Agree on quiet hours, chores, guests and bills in writing before you move in, so nothing is left to memory.' },
@@ -84,20 +82,21 @@ const SAFETY = [
 const QUIZ = {
   question: 'Your dishes have been in the sink since lunch. You…',
   options: [
-    { label: 'Already washed them', type: 'The Spotless One', text: 'We\'d put people who clean as they go at the top, and flag anyone who leaves dishes for days.' },
-    { label: 'Wash them by night', type: 'The Reasonable One', text: 'You\'d match well with most people. We\'d just warn you about the "someday" washers.' },
-    { label: 'Get to them in a day or two', type: 'The Relaxed One', text: 'We\'d steer you away from neat freaks, and suggest a chore rota in your agreement.' },
-    { label: 'Wait until someone says something', type: 'The Chill One', text: 'Honesty wins! We\'d find someone just as relaxed, so nobody is secretly furious.' },
+    { label: 'Already washed them', type: 'The Spotless One', text: 'Listings from people who clean as they go would rank first for you, and we would flag anyone who leaves dishes for days.' },
+    { label: 'Wash them by night', type: 'The Reasonable One', text: 'You would fit well with most households. We would just point out the "someday" washers.' },
+    { label: 'Get to them in a day or two', type: 'The Relaxed One', text: 'We would steer you away from very strict flats, and suggest a chore rota in your agreement.' },
+    { label: 'Wait until someone says something', type: 'The Chill One', text: 'Honesty wins! You would see people just as relaxed first, so nobody is secretly furious.' },
   ],
 };
 
 const FAQ = [
-  { q: 'Is Roomie free?', a: 'Yes, everything is free to use right now.' },
-  { q: 'How is my match score calculated?', a: 'From your 16 lifestyle answers and how much each one matters to you. It works both ways: someone only ranks high if they fit what you care about and you fit what they care about. Shared interests add a little extra. Every score comes with the reasons behind it.' },
-  { q: 'Who can see my information?', a: 'People who could see you in Discover (same city, overlapping budget, gender preferences allow it) and people you have matched with can see your profile, photos and lifestyle answers. You can choose to show your photos only to people you have matched with. Logged-out visitors see only a short preview card without photos or your full name. Your email address, how much each answer matters to you, and your dealbreakers are never shown to other members.' },
-  { q: 'Can strangers message me?', a: 'No. Chat only opens when you both like each other, and you can unmatch, block or report anyone at any time.' },
-  { q: 'What does the verified badge mean?', a: 'That the person confirmed they can read mail at a college or work email domain. It shows the domain (like geu.ac.in) so you can judge it yourself. It doesn\'t prove they still study or work there.' },
-  { q: 'Is it only for students?', a: 'No. Anyone looking for a roommate can join, whether you have a place and need someone, or want to find a place together.' },
+  { q: 'Is Roomie free?', a: 'Yes, everything is free to use right now. Roomie is not a broker and does not charge brokerage.' },
+  { q: 'Is this a dating app?', a: 'No. Roomie is for finding a room or a roommate. Listings are about the place, the rent and daily habits, and people connect with a written request about a listing. Using Roomie for dating is against the Community Guidelines.' },
+  { q: 'How is the habit fit calculated?', a: 'From your 22 lifestyle answers and how much each one matters to you. It works both ways: a listing only ranks high if the person fits what you care about and you fit what they care about. Every score comes with the reasons behind it.' },
+  { q: 'Who can see my information?', a: 'People in your city whose budget and preferences fit yours can see your listing and profile; people you are connected with can too. You can choose to show your personal photos only to people you are connected with. Logged-out visitors see only a short preview without photos or your full name. Your email address, how much each answer matters to you, and your dealbreakers are never shown to other members.' },
+  { q: 'Can strangers message me?', a: 'No. People can only send a request with a short note. Chat opens only if you accept, and you can remove a connection, block or report anyone at any time.' },
+  { q: 'What does the verified badge mean?', a: 'That the person confirmed they can read mail at a college or work email domain. It shows the domain (like geu.ac.in) so you can judge it yourself. It does not prove they still study or work there, and Roomie does not verify flats or owners.' },
+  { q: 'Is it only for students?', a: 'No. Anyone looking for a room or a roommate can join, whether you have a place and need someone, or want to find a place together.' },
 ];
 
 /** Adds .in to elements with .reveal when they scroll into view. */
@@ -178,11 +177,11 @@ export default function Landing({ onReplayWelcome, initialAuth = null }) {
   }, []);
 
   const join = () => { setAuthNote(''); setAuth('register'); };
-  const joinToLike = (name) => {
-    setAuthNote(name ? `Create a free account to like ${name} and see if they like you back.` : '');
+  const joinToRequest = (name) => {
+    setAuthNote(name ? `Create a free account to send ${name} a request.` : '');
     setAuth('register');
   };
-  const isDark = theme === 'evening' || theme === 'midnight' || theme === 'neon'
+  const isDark = theme === 'evening'
     || (theme === 'system' && window.matchMedia('(prefers-color-scheme: dark)').matches);
 
   return (
@@ -217,11 +216,11 @@ export default function Landing({ onReplayWelcome, initialAuth = null }) {
               </button>
             </div>
           )}
-          <span className="pill"><Icon name="home" size={15} /> Roommate matching for real life</span>
-          <h1>Find a roommate you actually <span className="grad-text">vibe</span> with.</h1>
+          <span className="pill"><Icon name="home" size={15} /> Rooms and roommates, matched on daily habits</span>
+          <h1>Find a room, or a roommate, <span className="grad-text">who lives like you</span>.</h1>
           <p className="hero-sub">
-            Rent and location are the easy part. We match you on what really decides if living together works:
-            sleep, cleanliness, guests, food and money.
+            Post a room you have or what you are looking for. Browse listings with the rent and the details, and see how
+            well everyday habits fit: sleep, cleanliness, guests, food and money.
           </p>
           <div className="row gap hero-buttons">
             <button type="button" className="btn btn-primary btn-lg" onClick={join}>Get started, it's free <Icon name="chevron" size={18} /></button>
@@ -229,14 +228,14 @@ export default function Landing({ onReplayWelcome, initialAuth = null }) {
           </div>
           <ul className="trust-row">
             <li><Icon name="shield" size={16} /> Verified students & pros</li>
-            <li><Icon name="chat" size={16} /> Chat only after a mutual like</li>
+            <li><Icon name="inbox" size={16} /> Chat only after you accept a request</li>
             <li><Icon name="lock" size={16} /> Dealbreakers stay private</li>
           </ul>
         </div>
         <div className="hero-visual" aria-label="Screenshots of the Roomie website">
-          <BrowserShot name="discover" {...PAGES.discover} alt="The Roomie website: Discover page with a roommate card and 77% match score" eager />
-          <PhoneShot name="discover" alt="Roomie on a phone" className="hero-phone" eager />
-          <span className="hero-chip chip-a"><Icon name="check" size={14} /> 77% match</span>
+          <BrowserShot name="browse" {...PAGES.browse} alt="The Roomie website: Browse page with room listings, rents and habit fit" eager />
+          <PhoneShot name="listing" alt="A room listing on Roomie, on a phone" className="hero-phone" eager />
+          <span className="hero-chip chip-a"><Icon name="building" size={14} /> Rooms and roommates</span>
           <span className="hero-chip chip-b"><Icon name="laptop" size={14} /> Works on laptop & phone</span>
         </div>
       </section>
@@ -244,10 +243,10 @@ export default function Landing({ onReplayWelcome, initialAuth = null }) {
       <section className="land-section" id="try">
         <div className="section-intro reveal">
           <p className="eyebrow grad-text">Try it now · no sign-up</p>
-          <h2>See who you'd match with</h2>
-          <p className="muted">Answer 4 quick habits, then swipe through real people looking for a roommate.</p>
+          <h2>See listings near you</h2>
+          <p className="muted">Answer 4 quick habits and see real listings sorted by how well daily life would fit.</p>
         </div>
-        <TryIt onJoin={joinToLike} />
+        <TryIt onJoin={joinToRequest} />
       </section>
 
       <section className="land-section" id="problem">
@@ -270,7 +269,7 @@ export default function Landing({ onReplayWelcome, initialAuth = null }) {
       <section className="land-section" id="how">
         <div className="section-intro reveal">
           <p className="eyebrow grad-text">How it works</p>
-          <h2>From stranger to roommate in 4 steps</h2>
+          <h2>From listing to living together in 4 steps</h2>
         </div>
         <ol className="step-rows">
           {STEPS.map((st, i) => (
@@ -360,8 +359,8 @@ export default function Landing({ onReplayWelcome, initialAuth = null }) {
       </section>
 
       <section className="land-final reveal">
-        <h2>Your next roommate could be one swipe away.</h2>
-        <p>Answer 16 questions and see who you'd actually get along with.</p>
+        <h2>Your next room, or roommate, is a listing away.</h2>
+        <p>Answer 22 questions, post your listing, and send your first request.</p>
         <button type="button" className="btn btn-lg land-final-btn" onClick={join}>Get started, it's free <Icon name="chevron" size={18} /></button>
       </section>
 
@@ -391,8 +390,8 @@ export default function Landing({ onReplayWelcome, initialAuth = null }) {
             <span className="icon-badge big"><Icon name="home" size={30} /></span>
             <h2 id="welcome-title">Welcome to Roomie</h2>
             <p className="muted">
-              Find a roommate whose everyday habits fit yours. New here? A one-minute tour shows you where to click,
-              and why.
+              Find a room or a roommate whose everyday habits fit yours. New here? A one-minute tour shows you where to
+              click, and why.
             </p>
             <button type="button" className="btn btn-primary btn-lg btn-block" onClick={startTour} autoFocus>
               Take the quick tour <Icon name="chevron" size={18} />

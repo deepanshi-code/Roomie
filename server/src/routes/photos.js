@@ -27,7 +27,7 @@ export function sniffImage(buf) {
   return null;
 }
 
-function receive(req, res, next) {
+export function receive(req, res, next) {
   upload.single('photo')(req, res, (err) => {
     if (!err) return next();
     const error = err.code === 'LIMIT_FILE_SIZE' ? 'Photos must be under 5 MB' : 'Upload failed. Try another photo.';

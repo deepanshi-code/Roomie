@@ -173,7 +173,7 @@ export default function ReportDialog({ user, matchId, onClose, onDone }) {
               </button>
             </div>
             <p className="muted small ts-report-foot">
-              Reports are for safety problems. For a simple mismatch, you can just pass or unmatch.
+              Reports are for safety problems. If it simply isn't a fit, you can decline, hide the listing or remove the connection.
               {' '}<button type="button" className="link" disabled={busy} onClick={blockOnly}>Just block {first}</button>
             </p>
           </form>

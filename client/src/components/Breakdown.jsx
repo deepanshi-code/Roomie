@@ -39,7 +39,7 @@ export default function Breakdown({ compatibility: c, name = 'Them' }) {
 
       {blockers.length > 0 && (
         <div className="blockers">
-          <b><Icon name="alert" size={16} /> You wouldn't normally see each other in Discover:</b>
+          <b><Icon name="alert" size={16} /> You wouldn't normally see each other's listings:</b>
           <ul>{blockers.map((b) => <li key={b}>{b}</li>)}</ul>
         </div>
       )}

@@ -19,7 +19,7 @@ export const MAX_REPORT_DETAILS = 1000;
 
 export const PHOTO_VISIBILITY_OPTIONS = [
   { id: 'everyone', label: 'Everyone who can see my profile' },
-  { id: 'matches', label: 'Only people I have matched with' },
+  { id: 'matches', label: 'Only people I am connected with' },
 ];
 export const PHOTO_VISIBILITY_IDS = PHOTO_VISIBILITY_OPTIONS.map((o) => o.id);
 

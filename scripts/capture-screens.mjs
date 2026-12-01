@@ -32,6 +32,16 @@ const FREEZE_CSS = `
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 const reseed = () => execSync('npm run seed', { cwd: PROJECT, stdio: 'ignore' });
 
+// The dev API (node --watch) can restart for a moment after a reseed; wait until it answers again.
+async function apiReady() {
+  await sleep(1500);
+  for (let i = 0; i < 30; i += 1) {
+    try { if ((await fetch(`${BASE}/api/health`)).ok) return; } catch { /* still restarting */ }
+    await sleep(500);
+  }
+  throw new Error('The API did not come back after reseeding');
+}
+
 async function prepare(page, theme) {
   await page.goto(BASE, { waitUntil: 'networkidle0' });
   await page.evaluate(async (t) => {
@@ -56,6 +66,7 @@ async function open(page, url, waitFor) {
 
 async function captureSet(browser, theme, device) {
   reseed(); // the match screenshot changes data, so start each set from clean demo data
+  await apiReady();
   const page = await browser.newPage();
   await page.setViewport(device.viewport);
   await prepare(page, theme);
@@ -67,8 +78,14 @@ async function captureSet(browser, theme, device) {
   };
   const scrollToTop = async () => { await page.evaluate(() => window.scrollTo(0, 0)); await sleep(300); };
 
-  await open(page, '/discover', '.dv-card');
-  await shot('discover');
+  await open(page, '/browse', '.lc');
+  await shot('browse');
+
+  await open(page, '/listings/5', '.lp-section');
+  await shot('listing');
+
+  await open(page, '/requests', '.rq');
+  await shot('requests');
 
   await open(page, '/users/5', '.bd-stats');
   await page.evaluate(() => {
@@ -78,7 +95,7 @@ async function captureSet(browser, theme, device) {
   await sleep(400);
   await shot('compare');
 
-  await open(page, '/chat/1', '.bubble');
+  await open(page, '/messages/1', '.bubble');
   await scrollToTop();
   await shot('chat');
 
@@ -91,18 +108,9 @@ async function captureSet(browser, theme, device) {
   await scrollToTop();
   await shot('onboarding');
 
-  if (device.extra?.includes('profile')) {
-    await open(page, '/profile', '.pf-id');
-    await scrollToTop();
-    await shot('profile');
-  }
-
-  // Match pop-up: Kabir (id 5) has already liked the demo user, so liking him back creates a match.
-  await open(page, '/users/5', '.pf-cta');
-  await page.evaluate(() => [...document.querySelectorAll('.pf-cta .btn-primary')].find((b) => b.textContent.includes('Like')).click());
-  await page.waitForSelector('.match-modal', { timeout: 10000 });
-  await sleep(900);
-  await shot('match');
+  await open(page, '/listing', '.ml-status');
+  await scrollToTop();
+  await shot('mylisting');
 
   await page.close();
 }

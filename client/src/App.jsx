@@ -1,12 +1,15 @@
 import { useState } from 'react';
-import { Navigate, Route, Routes } from 'react-router-dom';
+import { Navigate, Route, Routes, useParams } from 'react-router-dom';
 import { useAuth } from './context/AuthContext.jsx';
 import { SocketProvider } from './context/SocketContext.jsx';
 import Layout from './components/Layout.jsx';
 import Welcome from './pages/Welcome.jsx';
 import Landing from './pages/Landing.jsx';
 import Onboarding from './pages/Onboarding.jsx';
-import Discover from './pages/Discover.jsx';
+import Browse from './pages/Browse.jsx';
+import ListingPage from './pages/ListingPage.jsx';
+import MyListing from './pages/MyListing.jsx';
+import Requests from './pages/Requests.jsx';
 import Matches from './pages/Matches.jsx';
 import Profile from './pages/Profile.jsx';
 import UserProfile from './pages/UserProfile.jsx';
@@ -17,6 +20,11 @@ import Guidelines from './pages/legal/Guidelines.jsx';
 import SafetyCentre from './pages/legal/SafetyCentre.jsx';
 
 // Policy and safety pages work for everyone: logged out, mid-setup, or logged in.
+function OldChat() {
+  const { matchId } = useParams();
+  return <Navigate to={`/messages/${matchId}`} replace />;
+}
+
 const legalRoutes = (
   <>
     <Route path="/terms" element={<Terms />} />
@@ -73,15 +81,22 @@ export default function App() {
     <SocketProvider>
       <Layout>
         <Routes>
-          <Route path="/discover" element={<Discover />} />
-          <Route path="/matches" element={<Matches />} />
-          <Route path="/chat/:matchId" element={<Matches />} />
+          <Route path="/browse" element={<Browse />} />
+          <Route path="/listings/:id" element={<ListingPage />} />
+          <Route path="/listing" element={<MyListing />} />
+          <Route path="/requests" element={<Requests />} />
+          <Route path="/messages" element={<Matches />} />
+          <Route path="/messages/:matchId" element={<Matches />} />
+          {/* Old addresses from before listings and requests. */}
+          <Route path="/discover" element={<Navigate to="/browse" replace />} />
+          <Route path="/matches" element={<Navigate to="/messages" replace />} />
+          <Route path="/chat/:matchId" element={<OldChat />} />
           <Route path="/agreement/:matchId" element={<Agreement />} />
           <Route path="/profile" element={<Profile />} />
           <Route path="/profile/edit" element={<Onboarding mode="edit" />} />
           <Route path="/users/:id" element={<UserProfile />} />
           {legalRoutes}
-          <Route path="*" element={<Navigate to="/discover" replace />} />
+          <Route path="*" element={<Navigate to="/browse" replace />} />
         </Routes>
       </Layout>
     </SocketProvider>

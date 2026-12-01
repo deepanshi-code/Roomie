@@ -1,5 +1,8 @@
 import { PHOTO_VISIBILITY_IDS } from './policy.js';
-import { GENDERS, GENDER_PREFS, HOUSING, IMPORTANCE_LABELS, QUESTION_MAP } from './questions.js';
+import {
+  GENDERS, GENDER_PREFS, HOUSING, IMPORTANCE_LABELS, LANGUAGES, MAX_PROMPTS, MAX_PROMPT_LENGTH, PROMPTS, QUESTION_MAP,
+  ROOM_TYPES, STAY_LENGTHS, WORK_STYLES,
+} from './questions.js';
 
 const ids = (list) => list.map((x) => x.id);
 
@@ -65,6 +68,40 @@ export function validateProfileUpdate(body = {}) {
         .map((i) => i.trim())
         .filter((i) => i.length > 0 && i.length <= 30))];
       data.interests = cleaned;
+    }
+  }
+
+  // Optional details: empty string or null clears them.
+  const optionalOneOf = (key, label, list) => {
+    if (!has(key)) return;
+    if (body[key] === null || body[key] === '') data[key] = null;
+    else data[key] = oneOf(body[key], label, ids(list), errors);
+  };
+  optionalOneOf('workStyle', 'Work style', WORK_STYLES);
+  optionalOneOf('roomType', 'Room type', ROOM_TYPES);
+  optionalOneOf('stayLength', 'Length of stay', STAY_LENGTHS);
+  if (has('hometown')) data.hometown = body.hometown === null ? null : str(body.hometown, 'Hometown', { max: 60 }, errors) || null;
+  if (has('languages')) {
+    if (!Array.isArray(body.languages) || body.languages.length > 8) errors.push('Pick up to 8 languages');
+    else data.languages = [...new Set(body.languages.filter((l) => LANGUAGES.includes(l)))];
+  }
+  if (has('prompts')) {
+    const valid = new Set(PROMPTS.map((p) => p.id));
+    if (!Array.isArray(body.prompts) || body.prompts.length > MAX_PROMPTS) {
+      errors.push(`Answer up to ${MAX_PROMPTS} prompts`);
+    } else {
+      const seen = new Set();
+      const cleaned = [];
+      for (const p of body.prompts) {
+        const answer = typeof p?.answer === 'string' ? p.answer.replace(/\s+/g, ' ').trim() : '';
+        if (!valid.has(p?.id)) { errors.push('Unknown prompt'); continue; }
+        if (seen.has(p.id)) { errors.push('Each prompt can only be used once'); continue; }
+        if (!answer) continue; // an empty answer just drops that prompt
+        if (answer.length > MAX_PROMPT_LENGTH) { errors.push(`Prompt answers must be at most ${MAX_PROMPT_LENGTH} characters`); continue; }
+        seen.add(p.id);
+        cleaned.push({ id: p.id, answer });
+      }
+      data.prompts = cleaned;
     }
   }
 

@@ -16,45 +16,6 @@ const messageDto = (m) => ({
   id: m.id, matchId: m.match_id, senderId: m.sender_id, body: m.body, createdAt: m.created_at,
 });
 
-/* ---------------------------------- Swipes --------------------------------- */
-
-router.post('/swipes', requireAuth, (req, res) => {
-  const me = req.userId;
-  const toId = Number(req.body?.toId);
-  const action = req.body?.action;
-  if (!Number.isInteger(toId) || toId === me) return res.status(400).json({ error: 'Invalid user' });
-  if (action !== 'like' && action !== 'pass') return res.status(400).json({ error: 'Action must be like or pass' });
-
-  const target = getUserById(toId);
-  if (!target?.onboarded || target.suspended || isBlockedEitherWay(me, toId)) return res.status(404).json({ error: 'Profile not found' });
-
-  const matchId = transaction(() => {
-    db.prepare(`
-      INSERT INTO swipes (from_id, to_id, action) VALUES (?, ?, ?)
-      ON CONFLICT (from_id, to_id) DO UPDATE SET action = excluded.action
-    `).run(me, toId, action);
-
-    if (action !== 'like') return null;
-    const reciprocal = db.prepare(
-      "SELECT 1 FROM swipes WHERE from_id = ? AND to_id = ? AND action = 'like'",
-    ).get(toId, me);
-    if (!reciprocal) return null;
-
-    const [a, b] = me < toId ? [me, toId] : [toId, me];
-    db.prepare('INSERT OR IGNORE INTO matches (user_a, user_b) VALUES (?, ?)').run(a, b);
-    return getMatchBetween(a, b).id;
-  });
-
-  if (matchId) {
-    // The swiper learns about the match from this response; notify the other person live.
-    const meUser = getUserById(me);
-    emitToUser(req, toId, 'match:new', {
-      matchId, user: publicUser(meUser, toId), score: compatibility(target, meUser).score,
-    });
-  }
-  res.json({ matched: !!matchId, matchId });
-});
-
 /* --------------------------------- Matches --------------------------------- */
 
 router.get('/matches', requireAuth, (req, res) => {
@@ -124,16 +85,14 @@ router.post('/matches/:id/messages', requireAuth, (req, res) => {
   res.status(201).json({ message });
 });
 
-/** Unmatch: removes the match and its chat, and records a pass so they don't re-match instantly. */
+/** End a connection: removes it and its chat, and hides their listing from you so it doesn't come straight back. */
 router.delete('/matches/:id', requireAuth, (req, res) => {
   const match = getMatchForUser(Number(req.params.id), req.userId);
   if (!match) return res.status(404).json({ error: 'Match not found' });
   transaction(() => {
     db.prepare('DELETE FROM matches WHERE id = ?').run(match.id);
-    db.prepare(`
-      INSERT INTO swipes (from_id, to_id, action) VALUES (?, ?, 'pass')
-      ON CONFLICT (from_id, to_id) DO UPDATE SET action = 'pass'
-    `).run(req.userId, match.otherId);
+    const theirs = db.prepare('SELECT id FROM listings WHERE user_id = ?').get(match.otherId);
+    if (theirs) db.prepare('INSERT OR IGNORE INTO hidden_listings (user_id, listing_id) VALUES (?, ?)').run(req.userId, theirs.id);
   });
   onMatchEnded(req.userId, match.otherId);
   // Both sides: the other person's inbox, and the unmatcher's other open tabs.

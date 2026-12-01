@@ -5,7 +5,7 @@ import cors from 'cors';
 import express from 'express';
 import { CLIENT_ORIGIN, SERVER_ROOT, TRUST_PROXY, UPLOAD_DIR } from './config.js';
 import {
-  CATEGORIES, GENDERS, GENDER_PREFS, HOUSING, IMPORTANCE_LABELS, QUESTIONS, SUGGESTED_INTERESTS,
+  CATEGORIES, GENDERS, GENDER_PREFS, HOUSING, IMPORTANCE_LABELS, QUESTIONS, SUGGESTED_INTERESTS, WORK_STYLES, ROOM_TYPES, STAY_LENGTHS, LANGUAGES, PROMPTS, MAX_PROMPTS, MAX_PROMPT_LENGTH,
 } from './questions.js';
 import { PHOTO_VISIBILITY_OPTIONS, REPORT_REASONS, TERMS_VERSION } from './policy.js';
 import authRoutes from './routes/auth.js';
@@ -17,6 +17,11 @@ import photoRoutes from './routes/photos.js';
 import verifyRoutes from './routes/verify.js';
 import publicRoutes from './routes/public.js';
 import reportRoutes from './routes/reports.js';
+import listingRoutes from './routes/listings.js';
+import requestRoutes from './routes/requests.js';
+import {
+  AMENITIES, FLAT_TYPES, FURNISHING, HOUSEHOLDS, LISTING_KINDS, MAX_DESCRIPTION, MAX_LISTING_PHOTOS, MAX_REQUEST_NOTE,
+} from './listingOptions.js';
 import { attachSocket } from './socket.js';
 
 export function createApp() {
@@ -34,9 +39,24 @@ export function createApp() {
     housing: HOUSING,
     genderPrefs: GENDER_PREFS,
     interests: SUGGESTED_INTERESTS,
+    workStyles: WORK_STYLES,
+    roomTypes: ROOM_TYPES,
+    stayLengths: STAY_LENGTHS,
+    languages: LANGUAGES,
+    prompts: PROMPTS,
+    maxPrompts: MAX_PROMPTS,
+    maxPromptLength: MAX_PROMPT_LENGTH,
     reportReasons: REPORT_REASONS,
     photoVisibilityOptions: PHOTO_VISIBILITY_OPTIONS,
     termsVersion: TERMS_VERSION,
+    listingKinds: LISTING_KINDS,
+    flatTypes: FLAT_TYPES,
+    furnishing: FURNISHING,
+    households: HOUSEHOLDS,
+    amenities: AMENITIES,
+    maxListingPhotos: MAX_LISTING_PHOTOS,
+    maxRequestNote: MAX_REQUEST_NOTE,
+    maxDescription: MAX_DESCRIPTION,
   }));
   app.use('/api/auth', authRoutes);
   app.use('/api', publicRoutes); // no login needed (landing page preview)
@@ -47,6 +67,8 @@ export function createApp() {
   app.use('/api', photoRoutes);
   app.use('/api', verifyRoutes);
   app.use('/api', reportRoutes);
+  app.use('/api', listingRoutes);
+  app.use('/api', requestRoutes);
   app.use('/api', (req, res) => res.status(404).json({ error: 'Not found' }));
 
   // Uploaded photos. nosniff stops browsers from guessing a different (e.g. HTML) type.

@@ -1,9 +1,11 @@
-# Roomie — find a roommate you can actually live with
+# Roomie — find a room, or a roommate, who lives like you
 
 Most roommate platforms match on **rent and location**. Roommate arrangements usually fall apart over
 **day-to-day habits**: sleep times, dishes, guests, noise, smoking, food, and how money is split.
-Roomie matches people on those habits, explains every score, and only lets two people chat once
-both have liked each other.
+Roomie is a listings site: people post a **room they have** or **what they are looking for**, browse
+listings with filters, and see a habit-fit score with the reasons behind it. To get in touch you send a
+**request with a short note**; chat opens only if the other person accepts. It is deliberately not a
+dating-style app: no swiping, no likes, no "matches".
 
 **Stack:** React 18 + Vite · Node.js + Express · SQLite (built into Node 22+, no install) · Socket.IO · JWT auth
 
@@ -39,19 +41,32 @@ The server refuses to start in production without it.
 ## Features
 
 - **Sign up / log in** with bcrypt-hashed passwords and a JWT
-- **Onboarding** in 7 steps: basics (city, budget, move-in, housing, gender preference) → bio and interests → 16 lifestyle questions in 5 categories
+- **Onboarding** in 7 steps: basics (city, budget, move-in, housing, gender preference) → bio and interests → 22 lifestyle questions in 5 categories
 - Each question has your answer, **how much it matters** (4 levels), and an optional **dealbreaker**
-- **Discover**: candidates ranked by compatibility, each card showing *why you'd get along* and *what to talk about first*
+- **Your listing** (one per member, created when setup is finished): "Room available" with rent, deposit,
+  flat type, furnishing, household, flatmates, amenities and up to 8 photos of the place, or "Looking for a
+  room" with the room and household you want. A room listing can only go live once it has a rent; any
+  listing can be paused
+- **Browse**: a grid of listings in your city whose budget and preferences fit yours (same eligibility rules
+  as matching: budgets overlap, gender preferences, no dealbreakers either way), with tabs (all / rooms /
+  people looking / saved), filters (budget, move-in date, room type, household, verified) and sorting
+  (best habit fit, newest, lowest price)
+- **Listing page**: the place (facts table, amenities, description, photos), the person (profile, written
+  prompts, interests), "Living together" (habit fit, where you agree, what to talk about first) and a
+  request panel whose state follows the relationship (send / sent / they asked you / connected / declined)
+- **Requests**: send one with an optional note (300 characters); the owner sees your profile, note and
+  fit, and accepts or declines. Accepting creates a connection and opens chat with the note as the first
+  message. A declined sender has to wait 30 days to ask again; requests can be withdrawn; 25 per day max
+- **Save** listings to a shortlist and **hide** ones that are not for you (nobody is told)
 - **Full comparison** page: per-category bars and every answer side by side
-- **Like / pass**; a **mutual like = match**, and the other person is notified in real time
 - **Profiles** in a two-column layout: photo, gender, occupation and area on the left with a profile-strength checklist; basics, bio, interests, lifestyle answers, verification and settings on the right. People can hide their gender with a "Show my gender" switch (it is still used for "same gender only" matching), and "Prefer not to say" is never shown
-- **Inbox** with the match list, chat and match details side by side on wide screens (separate screens on phones); unread markers are kept per device in localStorage
+- **Messages**: conversation list, chat and details side by side on wide screens (separate screens on phones); unread markers are kept per device in localStorage
 - **Real-time chat** (Socket.IO) with typing indicator, grouped messages, a growing message box (Enter sends, Shift+Enter adds a line), conversation starters built from the pair's biggest differences, and safety tips for meeting up
-- **Roommate agreement** for every match: a draft set of house rules generated from both people's
+- **Roommate agreement** for every connection: a draft set of house rules generated from both people's
   answers, which both can edit, agree to, and print or save as PDF (see below)
 - **Profile photos** (up to 6) with a gallery on profile cards and photo avatars across the app
-- **Verified badge** from a college or work email, plus a **"Verified people only"** filter in Discover
-- **Unmatch** and **block**
+- **Verified badge** from a college or work email, plus a **"Verified only"** filter in Browse
+- **Remove a connection** and **block**
 - Responsive layout (bottom nav on mobile) and dark mode
 
 ---
@@ -103,16 +118,16 @@ are about **trust**.
   of the last 50 messages, so blocking doesn't destroy the evidence.
 - **Moderation queue (CLI only):** run `npm run reports -w server` to list open reports. Add
   `-- --close <reportId>`, `-- --suspend <userId>` or `-- --unsuspend <userId>` to act on one. Suspended
-  accounts can't log in and disappear from Discover, profiles, matches and the public preview. Nobody is
+  accounts can't log in and disappear from Browse, profiles, connections and the public preview. Nobody is
   notified automatically when a report arrives.
 - **Privacy controls:**
-  - **Photos only for matches:** photo files get new random names when this is switched on and when a
+  - **Personal photos only for connections:** photo files get new random names when this is switched on and when a
     match ends.
   - **Gender:** can be hidden from your profile.
   - **Your own data:** download it as JSON, or delete your account (password + typing DELETE). Both are
     available during setup too.
   - **What other people see:** never how much each answer matters to you, or your dealbreakers. A full
-    profile opens only for people who could see you in Discover, and for your matches.
+    profile opens only for people who could see your listing in Browse, and for your connections.
 - **Scam warnings:** a message from the other person that mentions deposits, UPI, OTPs, Aadhaar and similar
   shows a warning under it. It's a keyword check, so it can miss scams and sometimes flag harmless
   messages.
@@ -194,8 +209,8 @@ pairs who sign an agreement stay together longer than pairs who don't?
 ## "Try it now" (no sign-up)
 
 Logged-out visitors can try the app on the landing page: they answer 4 habits (bedtime, dishes, guests,
-smoking) and swipe through **real people** in a city, with a quick match % from those 4 answers (same
-similarity formula as the full engine, without the importance weights). Liking someone opens sign-up.
+smoking) and see **real listings** in a city sorted by a quick fit from those 4 answers (same similarity
+formula as the full engine, without the importance weights). "Send request" opens sign-up.
 
 Data comes from `GET /api/public/preview` (`server/src/routes/public.js`), which needs no login and is
 deliberately limited:
@@ -237,16 +252,20 @@ server/
     agreement.js     roommate agreement generator (pure functions, unit-tested)
     verification.js  email-domain classification + code hashing
     mailer.js        SMTP via nodemailer, or console output in development
-    routes/          auth, me (profile), discover (+ user profile), social (swipes, matches, chat, blocks),
-                     agreement, photos, verify
+    routes/          auth, me (profile, export, delete), listings (browse, listing page, my listing,
+                     room photos, save/hide), requests (send/accept/decline/withdraw), discover (user
+                     profile + comparison), social (connections a.k.a. matches, chat, blocks), agreement,
+                     photos, verify, reports, public (landing preview)
+    listings.js      listing shape, default listing on setup, relationship between two people
     socket.js        Socket.IO auth + per-user rooms + typing relay
     db.js            SQLite schema
     seed.js          demo data (5 lifestyle archetypes with random variation)
   test/              node:test unit + integration tests
 client/
   src/
-    pages/           Landing, Welcome, Onboarding, Discover, Matches (inbox), Chat, Agreement, Profile, UserProfile
-    components/      ProfileCard, Breakdown, ScoreRing, MatchModal, Layout, Avatar
+    pages/           Landing, Welcome, Onboarding, Browse, ListingPage, MyListing, Requests, Matches (Messages
+                     inbox), Chat, Agreement, Profile, UserProfile, legal/*
+    components/      ListingCard, Breakdown, ScoreRing, Layout, Avatar, ReportDialog, PromptEditor, …
     context/         AuthContext (user + questionnaire metadata), SocketContext
 ```
 
@@ -255,7 +274,8 @@ client/
   which keeps the socket layer thin.
 - Other users never see your email, the importance you gave each answer, or your dealbreakers. They
   only see your answers in the comparison.
-- Swiped users drop out of Discover. Unmatching records a "pass" so the pair doesn't instantly re-match.
+- Connections reuse the `matches` table internally (chat, agreements and reports hang off it); people only
+  ever see "connections". Removing a connection hides that person's listing from you so it doesn't come back.
 
 ---
 
@@ -271,7 +291,7 @@ client/
 - Photos are stored on the server's disk. On most hosting platforms the disk is wiped on redeploy,
   so production needs object storage (S3, Cloudinary, Supabase Storage).
 
-**Scaling:** Discover scores every user in the database on each request (O(N)). That's fine for a few
+**Scaling:** Browse scores every active listing's owner in the database on each request (O(N)). That's fine for a few
 thousand users. Beyond that, pre-filter in SQL by city and budget, cache scores, or precompute
 candidate lists.
 

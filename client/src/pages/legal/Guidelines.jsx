@@ -15,6 +15,7 @@ const sections = [
           <li>Use recent photos of yourself. No photos of celebrities, cartoons or other people as your main photo.</li>
           <li>Answer the lifestyle questions honestly. A great score built on wrong answers helps nobody.</li>
           <li>Keep your budget, area and move-in date up to date, so you only appear for people who are a real fit.</li>
+          <li>Describe your listing honestly: the real rent and deposit, the real room, and photos of that room only. Pause it when the room is taken.</li>
         </ul>
       </>
     ),
@@ -24,11 +25,11 @@ const sections = [
     title: 'Be respectful',
     body: (
       <>
-        <p>Not everyone will be the right roommate for you, and that is fine. Say no politely, or simply unmatch.</p>
+        <p>Not everyone will be the right roommate for you, and that is fine. Decline the request politely, or remove the connection.</p>
         <ul>
           <li>No harassment, threats, bullying or repeated messages to someone who has stopped replying.</li>
           <li>No hate speech or abuse based on religion, caste, community, region, language, race, gender, sexual orientation, disability or any similar characteristic.</li>
-          <li>No sexual comments or advances. {SITE.name} is for finding roommates, not dates.</li>
+          <li>No sexual comments or advances, and no using {SITE.name} to look for dates or relationships. It is for finding a room or a roommate, and accounts used for dating may be removed.</li>
         </ul>
         <div className="lg-callout">
           <p>

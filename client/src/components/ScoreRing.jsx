@@ -1,6 +1,6 @@
 import { scoreTone } from '../utils.js';
 
-export default function ScoreRing({ score, size = 72, label = 'match' }) {
+export default function ScoreRing({ score, size = 72, label = 'fit' }) {
   const stroke = Math.max(5, size / 12);
   const r = (size - stroke) / 2;
   const c = 2 * Math.PI * r;

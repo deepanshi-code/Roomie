@@ -71,7 +71,7 @@ export default function MatchPanel({ id, user, compatibility, onPrompt, onClose,
 
       {compatibility.strengths.length > 0 && (
         <section className="mp-section">
-          <h3><Icon name="sparkle" size={16} />Why you click</h3>
+          <h3><Icon name="sparkle" size={16} />Where you agree</h3>
           <ul className="mp-list">
             {compatibility.strengths.map((s) => (
               <li key={s.questionId}>

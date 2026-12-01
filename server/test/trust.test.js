@@ -144,12 +144,12 @@ test('verification: code flow, wrong codes, cooldown, expiry, uniqueness, privac
   // Other users see the badge but not the address.
   await call('/api/me', { method: 'PUT', token: a.token, body: onboarding() });
   await call('/api/me', { method: 'PUT', token: b.token, body: onboarding() });
-  const disc = await call('/api/discover?verifiedOnly=1', { token: b.token });
-  const seen = disc.data.results.find((r) => r.user.id === a.user.id).user;
+  const disc = await call('/api/listings?verifiedOnly=1', { token: b.token });
+  const seen = disc.data.results.find((r) => r.owner.id === a.user.id).owner;
   assert.equal(seen.verified.org, 'uni.ac.in');
   assert.equal(seen.verifiedEmail, undefined);
   assert.equal(JSON.stringify(disc.data).includes('a.student@uni.ac.in'), false);
-  assert.equal((await call('/api/discover?verifiedOnly=1', { token: a.token })).data.results.length, 0, 'b is not verified');
+  assert.equal((await call('/api/listings?verifiedOnly=1', { token: a.token })).data.results.length, 0, 'b is not verified');
 
   // Same address can't verify a second account.
   const dup = await call('/api/me/verify/start', { method: 'POST', token: b.token, body: { email: 'a.student@uni.ac.in' } });

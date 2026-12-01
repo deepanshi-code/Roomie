@@ -23,7 +23,7 @@ const NAV = [
 
 const PHOTO_VISIBILITY_FALLBACK = [
   { id: 'everyone', label: 'Everyone who can see my profile' },
-  { id: 'matches', label: 'Only people I have matched with' },
+  { id: 'matches', label: 'Only people I am connected with' },
 ];
 
 /** Photo visibility, safety links, data download and account deletion. */
@@ -62,7 +62,7 @@ function PrivacySection({ user, setUser, meta }) {
           ))}
         </div>
         <p className="muted small ts-help">
-          Switching to matches only gives your photos new links, so links shared earlier stop working.
+          Switching to connections only gives your photos new links, so links shared earlier stop working.
           Photo links someone has already opened may stay in their browser for up to an hour.
         </p>
         {visError && <p className="error-box" role="alert">{visError}</p>}
@@ -92,6 +92,7 @@ function profileChecklist(user, meta) {
     { done: (user.photos?.length ?? 0) > 0, label: 'Add a clear photo of your face', to: '#photos' },
     { done: (user.bio ?? '').trim().length >= 20, label: 'Write a short bio', to: '/profile/edit' },
     { done: (user.interests?.length ?? 0) >= 3, label: 'Add at least 3 interests', to: '/profile/edit' },
+    { done: (user.prompts?.length ?? 0) >= 2, label: 'Answer at least 2 written prompts', to: '/profile/edit' },
     { done: answered === meta.questions.length, label: `Answer all lifestyle questions (${answered}/${meta.questions.length})`, to: '/profile/edit' },
     { done: Boolean(user.verified), label: 'Verify a college or work email', to: '#verify' },
   ];
@@ -129,7 +130,16 @@ export default function Profile() {
     if (hash) document.getElementById(hash.slice(1))?.scrollIntoView({ behavior: 'smooth', block: 'start' });
   }, [hash]);
 
+  const switcher = (
+    <div className="pf-top">
+      <h1 className="pf-title">Profile</h1>
+      <Link to="/listing" className="btn btn-ghost btn-sm"><Icon name="home" size={16} />Your listing</Link>
+    </div>
+  );
+
   return (
+    <div className="pf-wrap">
+    {switcher}
     <div className="pf">
       <aside className="pf-side">
         <div className="card pf-id">
@@ -160,7 +170,7 @@ export default function Profile() {
       </aside>
 
       <div className="pf-main">
-        <PfSection id="about" title="About you" subtitle="What people see before they decide to match." action={<Link to="/profile/edit" className="pf-action">Edit</Link>}>
+        <PfSection id="about" title="About you" subtitle="What people see before they send you a request." action={<Link to="/profile/edit" className="pf-action">Edit</Link>}>
           <Basics user={user} meta={meta} includePreference />
           {user.gender && user.gender !== 'prefer_not' && (
             <div className="pf-privacy">
@@ -258,7 +268,7 @@ export default function Profile() {
               <b>App tour</b>
               <p className="muted small">Walk through Discover again, step by step.</p>
             </div>
-            <button type="button" className="btn btn-ghost btn-sm" onClick={() => navigate('/discover', { state: { tour: true } })}>Show tour</button>
+            <button type="button" className="btn btn-ghost btn-sm" onClick={() => navigate('/browse', { state: { tour: true } })}>Show tour</button>
           </div>
           <div className="pf-setting row-setting">
             <div>
@@ -269,6 +279,7 @@ export default function Profile() {
           </div>
         </PfSection>
       </div>
+    </div>
     </div>
   );
 }

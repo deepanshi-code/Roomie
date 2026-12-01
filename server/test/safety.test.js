@@ -56,11 +56,14 @@ async function person(email) {
   await call('/api/me', { method: 'PUT', token: r.data.token, body: profile() });
   return { id: r.data.user.id, token: r.data.token, email };
 }
+/** Connect x and y the way people do: x sends a request about y's listing, y accepts. */
 async function matchUp(x, y) {
-  await call('/api/swipes', { method: 'POST', token: x.token, body: { toId: y.id, action: 'like' } });
-  const r = await call('/api/swipes', { method: 'POST', token: y.token, body: { toId: x.id, action: 'like' } });
-  assert.equal(r.data.matched, true);
-  return r.data.matchId;
+  const listing = (await call('/api/me/listing', { token: y.token })).data.listing;
+  const r = await call('/api/requests', { method: 'POST', token: x.token, body: { listingId: listing.id } });
+  assert.equal(r.status, 201, 'request sent');
+  const a = await call(`/api/requests/${r.data.request.id}/accept`, { method: 'POST', token: y.token });
+  assert.equal(a.status, 200, 'request accepted');
+  return a.data.matchId;
 }
 
 /* ---------------------------------- meta ----------------------------------- */
@@ -166,8 +169,8 @@ test('photo privacy: "matches only" hides photos from non-matches everywhere', a
     assert.equal(u.termsAcceptedAt, undefined);
   };
 
-  // A stranger: discover and profile both hide the photos.
-  const card = (await call('/api/discover', { token: stranger.token })).data.results.find((r) => r.user.id === owner.id).user;
+  // A stranger: browse and profile both hide the photos.
+  const card = (await call('/api/listings', { token: stranger.token })).data.results.find((r) => r.owner.id === owner.id).owner;
   assert.deepEqual([card.photos, card.photosHidden], [[], true]);
   noLeak(card);
   const prof = (await call(`/api/users/${owner.id}`, { token: stranger.token })).data.user;
@@ -216,7 +219,8 @@ test('export contains your own data only', async () => {
   const d = res.data;
   assert.equal(d.profile.email, 'exp-a@test.dev');
   assert.equal(d.photos.length, 1);
-  assert.deepEqual(d.swipes.map((s) => [s.toId, s.action]), [[b.id, 'like']]);
+  assert.deepEqual(d.requestsSent.map((r) => [r.toUserId, r.status]), [[b.id, 'accepted']]);
+  assert.equal(d.listing.userId, a.id, 'your listing is included');
   assert.deepEqual(d.matches.map((m) => [m.matchId, m.withUserId]), [[matchId, b.id]]);
   assert.deepEqual(d.messagesSent.map((m) => m.body), ['Hello from A']);
   assert.deepEqual(d.reportsFiled.map((r) => [r.reason, r.details, r.status]), [['other', 'Odd messages', 'open']]);

@@ -2,24 +2,29 @@ import { useEffect, useState } from 'react';
 import { Link, useNavigate, useParams } from 'react-router-dom';
 import { api } from '../api.js';
 import { useAuth } from '../context/AuthContext.jsx';
+import Avatar from '../components/Avatar.jsx';
 import Breakdown from '../components/Breakdown.jsx';
 import Icon from '../components/Icon.jsx';
-import MatchModal from '../components/MatchModal.jsx';
 import ReportDialog from '../components/ReportDialog.jsx';
-import { Basics, PfSection, PhotoFrame, identityLine } from '../components/ProfileParts.jsx';
 import ScoreRing from '../components/ScoreRing.jsx';
 import VerifiedBadge from '../components/VerifiedBadge.jsx';
-import VibeList from '../components/VibeList.jsx';
-import { valuesFromBreakdown, vibeTags } from '../vibes.js';
+import { personLine } from '../listing.js';
+import { genderLabel, labelFor } from '../utils.js';
 
+const RELATION = {
+  connected: 'You are connected',
+  requested: 'Request sent, waiting for a reply',
+  incoming: 'They sent you a request',
+  declined: 'They declined your last request',
+};
+
+/** Someone's profile and the full side-by-side comparison of your answers. Getting in touch happens via their listing. */
 export default function UserProfile() {
   const { id } = useParams();
   const navigate = useNavigate();
   const { meta } = useAuth();
   const [data, setData] = useState(null);
   const [error, setError] = useState('');
-  const [match, setMatch] = useState(null);
-  const [busy, setBusy] = useState(false);
   const [reporting, setReporting] = useState(false);
 
   useEffect(() => {
@@ -27,127 +32,56 @@ export default function UserProfile() {
     api(`/users/${id}`).then(setData).catch((e) => setError(e.message));
   }, [id]);
 
-  async function swipe(action) {
-    setBusy(true);
-    try {
-      const r = await api('/swipes', { method: 'POST', body: { toId: data.user.id, action } });
-      if (r.matched) {
-        setMatch({ user: data.user, matchId: r.matchId, score: data.compatibility.score });
-        setData({ ...data, relation: { status: 'matched', matchId: r.matchId } });
-      } else if (action === 'pass') {
-        // Passing means "not for me": leave the profile, like swiping left on the card.
-        // Discover reloads its deck, so this person is gone from it.
-        if ((window.history.state?.idx ?? 0) > 0) navigate(-1);
-        else navigate('/discover', { replace: true });
-        return;
-      } else {
-        setData({ ...data, relation: { status: 'liked' } });
-      }
-    } catch (e) {
-      setError(e.message);
-    } finally {
-      setBusy(false);
-    }
-  }
-
   if (!data) return <div className="center-pad">{error ? <p className="error-box">{error}</p> : <div className="spinner" />}</div>;
-  const { user, compatibility: c, relation } = data;
+  const { user, compatibility: c, relation, listing } = data;
   const first = user.name.split(' ')[0];
-  const vibes = vibeTags(valuesFromBreakdown(c.breakdown, meta), 8);
-  const shared = (i) => c.sharedInterests.some((s) => s.toLowerCase() === i.toLowerCase());
+  const rows = [
+    ['Gender', genderLabel(meta, user.gender)],
+    ['Work', [user.occupation, labelFor(meta.workStyles, user.workStyle)].filter(Boolean).join(' · ')],
+    ['From', user.hometown],
+    ['Speaks', user.languages?.join(', ')],
+    ['Area', [user.area, user.city].filter(Boolean).join(', ')],
+  ].filter(([, v]) => v);
 
   return (
-    <div className="pf pf-other">
-      <aside className="pf-side">
-        <button type="button" className="link back-link" onClick={() => navigate(-1)}><Icon name="back" size={16} /> Back</button>
-        <div className="card pf-id">
-          <PhotoFrame user={user} gallery />
-          <div className="pf-name">
-            <h1>{first}{user.age ? <span className="pf-age">, {user.age}</span> : null}</h1>
-            <VerifiedBadge verified={user.verified} compact />
-          </div>
-          <p className="pf-identity">{identityLine(user, meta)}</p>
-          <p className="pf-place"><Icon name="pin" size={15} />{[user.area, user.city].filter(Boolean).join(', ')}</p>
+    <div className="up">
+      <button type="button" className="link back-link" onClick={() => navigate(-1)}><Icon name="back" size={16} /> Back</button>
 
-          <div className="pf-score">
-            <ScoreRing score={c.score} size={60} />
-            <div>
-              <b>{c.score}% compatible</b>
-              <span className="muted small">{first} fits your priorities {c.fitsYou}% · you fit theirs {c.fitsThem}%</span>
-            </div>
-          </div>
-
-          <div className="pf-cta">
-            {relation.status === 'matched' && (
-              <>
-                <p className="pf-status"><Icon name="check" size={15} />You matched with {first}</p>
-                <Link className="btn btn-primary" to={`/chat/${relation.matchId}`}><Icon name="send" size={17} />Message</Link>
-              </>
-            )}
-            {relation.status === 'liked' && <p className="pf-status"><Icon name="clock" size={15} />You liked {first}. If they like you back, you can chat.</p>}
-            {relation.status === 'none' && (
-              <div className="pf-cta-row">
-                <button type="button" className="btn btn-ghost" disabled={busy} onClick={() => swipe('pass')}><Icon name="x" size={17} />Pass</button>
-                <button type="button" className="btn btn-primary" disabled={busy} onClick={() => swipe('like')}>
-                  <Icon name="thumb" size={17} />Like
-                </button>
-              </div>
-            )}
-            {relation.status === 'passed' && (
-              <div className="pf-passed">
-                <p className="pf-status"><Icon name="x" size={15} />You passed on {first}. They won't show up in Discover.</p>
-                <button type="button" className="link" disabled={busy} onClick={() => swipe('like')}>Undo and like instead</button>
-              </div>
-            )}
-            {error && <p className="error-box">{error}</p>}
-            <button type="button" className="ts-quiet-link ts-pf-report" onClick={() => setReporting(true)}>
-              <Icon name="flag" size={14} />Report or block
-            </button>
-          </div>
+      <section className="card up-head">
+        <Avatar name={user.name} photo={user.photos?.[0]?.url} size={72} />
+        <div className="up-id">
+          <h1>{personLine(user)} <VerifiedBadge verified={user.verified} compact /></h1>
+          {user.verified && <VerifiedBadge verified={user.verified} />}
+          <dl className="up-facts">{rows.map(([k, v]) => <div key={k}><dt>{k}</dt><dd>{v}</dd></div>)}</dl>
+          {user.bio && <p className="up-bio">{user.bio}</p>}
         </div>
-      </aside>
+        <div className="up-side">
+          <div className="up-fit"><ScoreRing score={c.score} size={64} /><span>{c.score}% habit fit</span></div>
+          {RELATION[relation.status] && <p className="up-rel"><Icon name={relation.status === 'connected' ? 'check' : 'clock'} size={15} />{RELATION[relation.status]}</p>}
+          {relation.status === 'connected' && <Link className="btn btn-primary btn-sm" to={`/messages/${relation.matchId}`}><Icon name="chat" size={16} />Message {first}</Link>}
+          {relation.status === 'incoming' && <Link className="btn btn-primary btn-sm" to="/requests">Review request</Link>}
+          {listing && <Link className="btn btn-ghost btn-sm" to={`/listings/${listing.id}`}><Icon name={listing.kind === 'room' ? 'building' : 'search'} size={16} />View {first}'s listing</Link>}
+          <button type="button" className="ts-quiet-link" onClick={() => setReporting(true)}><Icon name="flag" size={14} />Report or block</button>
+        </div>
+      </section>
 
-      <div className="pf-main">
-        <PfSection title={`About ${first}`}>
-          <Basics user={user} meta={meta} />
-          {user.bio && <div className="pf-block"><h3>Bio</h3><p className="pf-bio">{user.bio}</p></div>}
-          {vibes.length > 0 && <div className="pf-block"><h3>Lifestyle at a glance</h3><VibeList tags={vibes} /></div>}
-          {user.interests?.length > 0 && (
-            <div className="pf-block">
-              <h3>Interests {c.sharedInterests.length > 0 && <span className="pf-common">{c.sharedInterests.length} in common</span>}</h3>
-              <div className="pf-tags">{user.interests.map((i) => <span key={i} className={`pf-tag${shared(i) ? ' shared' : ''}`}>{i}</span>)}</div>
-            </div>
-          )}
-        </PfSection>
+      {user.prompts?.length > 0 && (
+        <section className="card up-prompts">
+          <h2>In {first}'s words</h2>
+          <ul className="lp-prompts">
+            {user.prompts.map((p) => <li key={p.id}><span className="muted small">{meta.prompts?.find((x) => x.id === p.id)?.label}</span><span>{p.answer}</span></li>)}
+          </ul>
+        </section>
+      )}
 
-        {(c.strengths.length > 0 || c.conflicts.length > 0) && (
-          <PfSection title="At a glance">
-            <div className="pf-glance">
-              {c.strengths.length > 0 && (
-                <div>
-                  <h3 className="good"><Icon name="check" size={16} />Where you agree</h3>
-                  <ul>{c.strengths.map((s) => <li key={s.questionId}><b>{s.question}</b><span>{s.you === s.them ? s.them : `${s.you} / ${s.them}`}</span></li>)}</ul>
-                </div>
-              )}
-              {c.conflicts.length > 0 && (
-                <div>
-                  <h3 className="warn"><Icon name="chat" size={16} />Talk about first</h3>
-                  <ul>{c.conflicts.map((s) => <li key={s.questionId}><b>{s.question}</b><span>You: {s.you} · {first}: {s.them}</span></li>)}</ul>
-                </div>
-              )}
-            </div>
-          </PfSection>
-        )}
+      <Breakdown compatibility={c} name={first} />
 
-        <Breakdown compatibility={c} name={first} />
-      </div>
-      {match && <MatchModal match={match} onClose={() => setMatch(null)} />}
       {reporting && (
         <ReportDialog
           user={user}
-          matchId={relation.status === 'matched' ? relation.matchId : undefined}
+          matchId={relation.status === 'connected' ? relation.matchId : undefined}
           onClose={() => setReporting(false)}
-          onDone={({ blocked }) => { setReporting(false); if (blocked) navigate('/discover', { replace: true }); }}
+          onDone={({ blocked }) => { setReporting(false); if (blocked) navigate('/browse', { replace: true }); }}
         />
       )}
     </div>

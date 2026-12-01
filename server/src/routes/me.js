@@ -1,6 +1,7 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import { Router } from 'express';
+import { ensureListing, getListingByUser } from '../listings.js';
 import bcrypt from 'bcryptjs';
 import { db, transaction } from '../db.js';
 import { emitToUser, requireAuth, wrap } from '../auth.js';
@@ -16,7 +17,7 @@ const COLUMN = {
   name: 'name', age: 'age', gender: 'gender', city: 'city', area: 'area',
   budgetMin: 'budget_min', budgetMax: 'budget_max', moveIn: 'move_in',
   housing: 'housing', genderPref: 'gender_pref', occupation: 'occupation', bio: 'bio',
-  interests: 'interests', answers: 'answers', showGender: 'show_gender',
+  interests: 'interests', answers: 'answers', hometown: 'hometown', languages: 'languages', workStyle: 'work_style', roomType: 'room_type', stayLength: 'stay_length', prompts: 'prompts', showGender: 'show_gender',
   photoVisibility: 'photo_visibility',
 };
 
@@ -42,7 +43,7 @@ router.put('/', requireAuth, (req, res) => {
   const values = [];
   for (const [key, value] of Object.entries(data)) {
     sets.push(`${COLUMN[key]} = ?`);
-    values.push(key === 'interests' || key === 'answers' ? JSON.stringify(value) : key === 'showGender' ? Number(value) : value);
+    values.push(['interests', 'answers', 'languages', 'prompts'].includes(key) ? JSON.stringify(value) : key === 'showGender' ? Number(value) : value);
   }
   sets.push('onboarded = ?');
   values.push(isProfileComplete(merged) ? 1 : 0);
@@ -51,7 +52,9 @@ router.put('/', requireAuth, (req, res) => {
   // Switching to "only my matches": people who aren't matches may already hold the photo links,
   // so the files get new names and the old links stop working.
   if (data.photoVisibility === 'matches' && current.photoVisibility !== 'matches') rotatePhotoFiles(req.userId);
-  res.json({ user: getUserById(req.userId) });
+  const updated = getUserById(req.userId);
+  if (updated.onboarded) ensureListing(updated); // everyone gets a listing once set up
+  res.json({ user: updated });
 });
 
 /**
@@ -67,8 +70,13 @@ router.get('/export', requireAuth, (req, res) => {
     exportedAt: new Date().toISOString(),
     profile,
     photos: profile.photos,
-    swipes: db.prepare('SELECT to_id, action, created_at FROM swipes WHERE from_id = ? ORDER BY created_at')
-      .all(me).map((s) => ({ toId: s.to_id, action: s.action, createdAt: s.created_at })),
+    listing: getListingByUser(me),
+    requestsSent: db.prepare('SELECT to_id, listing_id, note, status, created_at FROM requests WHERE from_id = ? ORDER BY id')
+      .all(me).map((r) => ({ toUserId: r.to_id, listingId: r.listing_id, note: r.note, status: r.status, createdAt: r.created_at })),
+    requestsReceived: db.prepare('SELECT from_id, status, created_at FROM requests WHERE to_id = ? ORDER BY id')
+      .all(me).map((r) => ({ fromUserId: r.from_id, status: r.status, createdAt: r.created_at })),
+    savedListings: db.prepare('SELECT listing_id, created_at FROM saved_listings WHERE user_id = ? ORDER BY created_at')
+      .all(me).map((r) => ({ listingId: r.listing_id, createdAt: r.created_at })),
     matches: db.prepare(`
       SELECT id, created_at, CASE WHEN user_a = ? THEN user_b ELSE user_a END AS other_id
       FROM matches WHERE user_a = ? OR user_b = ? ORDER BY id
@@ -90,7 +98,7 @@ router.get('/export', requireAuth, (req, res) => {
  * Permanently delete the account. Requires the password (a stolen token alone isn't enough) and
  * the typed word DELETE (so it can't happen by accident).
  *
- * The database cascades remove photos rows, swipes, matches (with their messages and
+ * The database cascades remove photos rows, the listing and its photos, requests, matches (with their messages and
  * agreements), blocks, pending verifications and reports this user filed (with the message copies
  * kept as their evidence). Reports ABOUT this user are kept for moderation with reported_id set to
  * NULL, together with their evidence, which can include messages this user sent (those copies get
@@ -110,7 +118,11 @@ router.delete('/', requireAuth, wrap(async (req, res) => {
   if (!ok) return res.status(401).json({ error: 'Password is incorrect' });
   limits.deleteAccount.reset(limitKey);
 
-  const files = db.prepare('SELECT filename FROM photos WHERE user_id = ?').all(row.id).map((p) => p.filename);
+  const files = [
+    ...db.prepare('SELECT filename FROM photos WHERE user_id = ?').all(row.id),
+    // photos of their listed room go too
+    ...db.prepare('SELECT lp.filename FROM listing_photos lp JOIN listings l ON l.id = lp.listing_id WHERE l.user_id = ?').all(row.id),
+  ].map((p) => p.filename);
   const matches = db.prepare(`
     SELECT id, CASE WHEN user_a = ? THEN user_b ELSE user_a END AS other_id
     FROM matches WHERE user_a = ? OR user_b = ?

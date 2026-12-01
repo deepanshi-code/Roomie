@@ -39,9 +39,9 @@ const sections = [
     title: 'Before you meet',
     body: (
       <>
-        <p>Living with someone is a big decision. Take your time getting to know a match before you share personal details or make plans.</p>
+        <p>Living with someone is a big decision. Take your time getting to know someone before you share personal details, pay anything or make plans.</p>
         <ul>
-          <li><strong>Keep the chat in {SITE.name} at first.</strong> Chat only opens when you have both liked each other, and you can block or report from inside it. Moving to WhatsApp or a phone call early means losing those tools.</li>
+          <li><strong>Keep the chat in {SITE.name} at first.</strong> Chat only opens when a request is accepted, and you can block or report from inside it. Moving to WhatsApp or a phone call early means losing those tools.</li>
           <li><strong>Have a video call</strong> on an app you're comfortable with. A short call helps you check the person matches their photos and profile, and that they are who they say they are.</li>
           <li><strong>Look for the verified badge, and know what it means.</strong> See <a className="link" href="#tools">your safety tools</a> below.</li>
           <li><strong>Ask the practical questions early.</strong> Rent split, deposit, notice period, guests, cleaning. Our roommate agreement can help you talk these through.</li>
@@ -122,7 +122,7 @@ const sections = [
         <div className="lg-tools">
           <div className="lg-tool">
             <Icon name="ban" size={18} />
-            <div><h3>Block</h3><p>Open the menu in a chat and choose Block. You won't see each other in Discover again, and the match and chat are removed.</p></div>
+            <div><h3>Block</h3><p>Open the menu in a chat and choose Block. You won't see each other's listings again, and the connection and chat are removed.</p></div>
           </div>
           <div className="lg-tool">
             <Icon name="flag" size={18} />
@@ -130,11 +130,11 @@ const sections = [
           </div>
           <div className="lg-tool">
             <Icon name="x" size={18} />
-            <div><h3>Unmatch</h3><p>Ends the match and deletes the chat for both of you. Use this when it simply isn't a fit.</p></div>
+            <div><h3>Remove connection</h3><p>Ends the connection and deletes the chat for both of you. Use this when it simply isn't a fit. You can also hide any listing with "Not for me".</p></div>
           </div>
           <div className="lg-tool">
             <Icon name="camera" size={18} />
-            <div><h3>Photo visibility</h3><p>Show your photos to everyone who can see your profile, or only to people you have matched with. With matches only, your photo links change when you switch and whenever a match ends. Photo links someone has already opened may stay in their browser for up to an hour.</p></div>
+            <div><h3>Photo visibility</h3><p>Show your personal photos to everyone who can see your profile, or only to people you are connected with. With connections only, your photo links change when you switch and whenever a connection ends. Photo links someone has already opened may stay in their browser for up to an hour.</p></div>
           </div>
           <div className="lg-tool">
             <Icon name="user" size={18} />

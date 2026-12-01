@@ -5,6 +5,7 @@ import { useAuth } from '../context/AuthContext.jsx';
 import { AccountMenu } from '../components/AccountActions.jsx';
 import Icon from '../components/Icon.jsx';
 import PhotoManager from '../components/PhotoManager.jsx';
+import PromptEditor from '../components/PromptEditor.jsx';
 import VibeList from '../components/VibeList.jsx';
 import { CATEGORY_ICON, valuesFromAnswers, vibeTags } from '../vibes.js';
 
@@ -37,6 +38,12 @@ function initialState(user) {
     genderPref: user.genderPref ?? 'any',
     bio: user.bio ?? '',
     interests: user.interests ?? [],
+    hometown: user.hometown ?? '',
+    languages: user.languages ?? [],
+    workStyle: user.workStyle ?? '',
+    roomType: user.roomType ?? '',
+    stayLength: user.stayLength ?? '',
+    prompts: user.prompts ?? [],
     answers: user.answers ?? {},
   };
 }
@@ -131,10 +138,16 @@ export default function Onboarding({ mode }) {
     setBusy(true);
     setError('');
     try {
-      const body = { ...form, age: Number(form.age), budgetMin: Number(form.budgetMin), budgetMax: Number(form.budgetMax) };
+      const body = {
+        ...form,
+        age: Number(form.age), budgetMin: Number(form.budgetMin), budgetMax: Number(form.budgetMax),
+        prompts: form.prompts.filter((p) => p.answer.trim()).map((p) => ({ id: p.id, answer: p.answer.trim() })),
+        workStyle: form.workStyle || null, roomType: form.roomType || null, stayLength: form.stayLength || null,
+        hometown: form.hometown.trim() || null,
+      };
       const data = await api('/me', { method: 'PUT', body });
       setUser(data.user);
-      navigate(editing ? '/profile' : '/discover');
+      navigate(editing ? '/profile' : '/listing');
     } catch (err) {
       setError(err.message);
     } finally {
@@ -265,6 +278,10 @@ export default function Onboarding({ mode }) {
                   </label>
                 </div>
                 <div className="field">
+                  <FieldLabel optional>Work style</FieldLabel>
+                  <Choice options={meta.workStyles} value={form.workStyle} onPick={(v) => set('workStyle', v)} />
+                </div>
+                <div className="field">
                   <FieldLabel>Gender</FieldLabel>
                   <Choice options={meta.genders} value={form.gender} onPick={(v) => set('gender', v)} columns={4} />
                   {form.gender && form.gender !== 'prefer_not' && (
@@ -313,6 +330,14 @@ export default function Onboarding({ mode }) {
                   <FieldLabel>Roommate gender</FieldLabel>
                   <Choice options={meta.genderPrefs} value={form.genderPref} onPick={(v) => set('genderPref', v)} columns={2} />
                 </div>
+                <div className="field">
+                  <FieldLabel optional>Room</FieldLabel>
+                  <Choice options={meta.roomTypes} value={form.roomType} onPick={(v) => set('roomType', v)} columns={3} />
+                </div>
+                <div className="field">
+                  <FieldLabel optional>How long you plan to stay</FieldLabel>
+                  <Choice options={meta.stayLengths} value={form.stayLength} onPick={(v) => set('stayLength', v)} columns={3} />
+                </div>
               </div>
             </div>
           )}
@@ -329,6 +354,33 @@ export default function Onboarding({ mode }) {
                     placeholder="What's a normal day like for you? What makes a great roommate?" />
                   <span className="muted small right">{form.bio.length}/500</span>
                 </label>
+              </div>
+              <div className="ob2-group">
+                <h3>Your prompts <span className="muted">· answer 2 or 3, in your own words</span></h3>
+                <p className="muted small ob2-hint">These show on your profile as large cards. They are the first thing people read after your photo.</p>
+                <PromptEditor value={form.prompts} onChange={(v) => set('prompts', v)} prompts={meta.prompts} max={meta.maxPrompts} maxLength={meta.maxPromptLength} />
+              </div>
+              <div className="ob2-group">
+                <h3>A bit more about you <span className="muted">· optional</span></h3>
+                <div className="ob2-grid">
+                  <label className="field"><FieldLabel optional>Hometown</FieldLabel>
+                    <input value={form.hometown} maxLength={60} onChange={(e) => set('hometown', e.target.value)} placeholder="e.g. Haldwani" />
+                  </label>
+                </div>
+                <div className="field">
+                  <FieldLabel optional>Languages you speak</FieldLabel>
+                  <div className="ob2-tags">
+                    {meta.languages.map((l) => {
+                      const on = form.languages.includes(l);
+                      return (
+                        <button type="button" key={l} className={`ob2-tag${on ? ' on' : ''}`} aria-pressed={on}
+                          onClick={() => set('languages', on ? form.languages.filter((x) => x !== l) : [...form.languages, l].slice(0, 8))}>
+                          {on && <Icon name="check" size={13} strokeWidth={3} />}{l}
+                        </button>
+                      );
+                    })}
+                  </div>
+                </div>
               </div>
               <div className="ob2-group">
                 <h3>Interests <span className="muted">· {form.interests.length}/{MAX_INTERESTS}</span></h3>

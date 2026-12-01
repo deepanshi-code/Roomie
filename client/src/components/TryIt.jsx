@@ -1,15 +1,14 @@
 import { useEffect, useMemo, useState } from 'react';
 import { api } from '../api.js';
 import { useAuth } from '../context/AuthContext.jsx';
-import { formatINR, labelFor, scoreTone } from '../utils.js';
-import { initials, nameGradient, vibeTags } from '../vibes.js';
+import { formatDate, formatINR, labelFor } from '../utils.js';
 import Icon from './Icon.jsx';
-import VibeList from './VibeList.jsx';
 
-/** The 4 habits a visitor answers on the landing page to get a quick match % with real people. */
+/** The 4 habits a visitor answers on the landing page to get a quick habit fit with real listings. */
 const QUICK = ['sleep', 'dishes', 'guests', 'smoking'];
+const PAGE = 6;
 
-/** Quick match on the answered habits only, same ordinal similarity the real engine uses. */
+/** Quick fit on the answered habits only, same ordinal similarity the real engine uses. */
 function quickScore(values, mine, meta) {
   const sims = [];
   for (const qid of QUICK) {
@@ -20,28 +19,39 @@ function quickScore(values, mine, meta) {
   return sims.length ? Math.round((sims.reduce((a, b) => a + b, 0) / sims.length) * 100) : null;
 }
 
-function PreviewCard({ p, score, leaving }) {
+/** A listing as logged-out visitors see it: headline facts and a first name only. */
+function PreviewCard({ p, score, onJoin }) {
   const { meta } = useAuth();
+  const l = p.listing;
+  const room = l.kind === 'room';
+  const price = room
+    ? (l.rent != null ? `${formatINR(l.rent)} / month` : 'Rent on request')
+    : `Budget ${formatINR(p.budgetMin)}–${formatINR(p.budgetMax)}`;
+  const facts = [
+    l.flatType && labelFor(meta?.flatTypes, l.flatType),
+    l.roomType && (l.roomType === 'private' ? 'Private room' : 'Shared room'),
+    l.furnishing && labelFor(meta?.furnishing, l.furnishing),
+  ].filter(Boolean);
   return (
-    <article className={`card try-card${leaving ? ` leave-${leaving}` : ''}`}>
-      <div className="try-hero" style={{ background: nameGradient(`${p.firstName}${p.age}`) }}>
-        <span className="try-initial">{initials(p.firstName)}</span>
-        <div className={`score-pill try-score tone-${score === null ? 'none' : scoreTone(score)}`}>
-          {score === null ? <small>Answer to see<br />your match</small> : <><b>{score}%</b><small>quick<br />match</small></>}
-        </div>
-        <div className="try-name">
-          <h3>{p.firstName} <span>{p.age}</span>{p.verified && <span className="try-verified" title={`Verified ${p.verified === 'student' ? 'student' : 'work email'}`}><Icon name="check" size={11} strokeWidth={3.5} /></span>}</h3>
-          <p>{[p.occupation, p.area].filter(Boolean).join(' · ')}</p>
-        </div>
+    <article className="lc try-lc">
+      <div className="lc-media nophoto">
+        <span className="lc-placeholder" aria-hidden />
+        <span className={`lc-kind${room ? ' room' : ''}`}>{room ? 'Room available' : 'Looking for a room'}</span>
       </div>
-      <div className="try-body">
-        <VibeList tags={vibeTags(p.values, 5)} />
-        <div className="try-facts">
-          <span><Icon name="wallet" size={15} />{formatINR(p.budgetMin)} – {formatINR(p.budgetMax)}</span>
-          <span><Icon name="key" size={15} />{labelFor(meta?.housing, p.housing)}</span>
-        </div>
-        {p.interests.length > 0 && <div className="chips">{p.interests.map((i) => <span key={i} className="chip">{i}</span>)}</div>}
+      <div className="lc-body">
+        <p className="lc-price">{price}</p>
+        <h3 className="lc-title">{l.title}</h3>
+        <p className="lc-meta"><Icon name="calendar" size={14} />{l.availableFrom ? `${room ? 'Available' : 'Moving'} from ${formatDate(l.availableFrom)}` : 'Flexible'}</p>
+        {facts.length > 0 && <ul className="lc-facts">{facts.map((f) => <li key={f}>{f}</li>)}</ul>}
       </div>
+      <footer className="lc-foot">
+        <span className="lc-person">
+          {[`${p.firstName}, ${p.age}`, p.occupation].filter(Boolean).join(' · ')}
+          {p.verified && <span className="try-verified" title={`Verified ${p.verified === 'student' ? 'student' : 'work email'}`}><Icon name="check" size={11} strokeWidth={3.5} /></span>}
+        </span>
+        <span className={`lc-fit${score === null ? ' muted' : ''}`}>{score === null ? 'Answer to see fit' : `${score}% quick fit`}</span>
+      </footer>
+      <button type="button" className="btn btn-ghost btn-sm try-request" onClick={() => onJoin(p.firstName)}><Icon name="send" size={15} />Send request</button>
     </article>
   );
 }
@@ -51,42 +61,31 @@ export default function TryIt({ onJoin }) {
   const [mine, setMine] = useState({});
   const [data, setData] = useState(null);
   const [city, setCity] = useState('');
-  const [index, setIndex] = useState(0);
-  const [leaving, setLeaving] = useState(null);
+  const [shown, setShown] = useState(PAGE);
   const [error, setError] = useState('');
 
   useEffect(() => {
     let cancelled = false;
     api(`/public/preview${city ? `?city=${encodeURIComponent(city)}` : ''}`)
-      .then((d) => { if (!cancelled) { setData(d); setIndex(0); } })
-      .catch(() => { if (!cancelled) setError('Could not load people right now.'); });
+      .then((d) => { if (!cancelled) { setData(d); setShown(PAGE); } })
+      .catch(() => { if (!cancelled) setError('Could not load listings right now.'); });
     return () => { cancelled = true; };
   }, [city]);
 
   const answered = Object.keys(mine).length;
-  // Best quick matches first once the visitor has answered something.
+  // Best quick fit first once the visitor has answered something. Only people with a live listing.
   const people = useMemo(() => {
     if (!data || !meta) return [];
-    const scored = data.people.map((p) => ({ p, score: quickScore(p.values, mine, meta) }));
+    const scored = data.people.filter((p) => p.listing).map((p) => ({ p, score: quickScore(p.values, mine, meta) }));
     return answered ? [...scored].sort((a, b) => b.score - a.score) : scored;
   }, [data, mine, meta, answered]);
 
-  const pick = (qid, value) => { setMine((m) => ({ ...m, [qid]: value })); setIndex(0); };
-
-  function decide(action) {
-    const current = people[index];
-    if (!current || leaving) return;
-    if (action === 'like') { onJoin(current.p.firstName); return; }
-    setLeaving('pass');
-    setTimeout(() => { setIndex((n) => n + 1); setLeaving(null); }, 320);
-  }
+  const pick = (qid, value) => setMine((m) => ({ ...m, [qid]: value }));
 
   if (!meta) return null;
-  const current = people[index];
-  const next = people[index + 1];
 
   return (
-    <div className="try">
+    <div className="try try-market">
       <div className="card try-questions reveal">
         <p className="eyebrow grad-text">Step 1 · Tell us 4 habits</p>
         {QUICK.map((qid) => {
@@ -106,14 +105,14 @@ export default function TryIt({ onJoin }) {
         })}
         <p className="muted small try-note">
           {answered < QUICK.length
-            ? `${answered}/${QUICK.length} answered. The full app uses 16 questions and how much each one matters to you.`
-            : 'Nice! These are your best quick matches. The full app uses 16 questions for a more accurate score.'}
+            ? `${answered}/${QUICK.length} answered. The full app uses 22 questions and how much each one matters to you.`
+            : 'Listings are now sorted by your quick fit. The full app uses 22 questions for a more accurate score.'}
         </p>
       </div>
 
       <div className="try-deck-wrap reveal">
         <div className="try-deck-head">
-          <p className="eyebrow grad-text">Step 2 · Swipe real people</p>
+          <p className="eyebrow grad-text">Step 2 · Listings{data?.city ? ` in ${data.city}` : ''}</p>
           {data?.cities.length > 1 && (
             <div className="try-cities" role="radiogroup" aria-label="City">
               {data.cities.map((c) => (
@@ -128,30 +127,18 @@ export default function TryIt({ onJoin }) {
 
         {error && <p className="error-box">{error}</p>}
         {!data && !error && <div className="center-pad"><div className="spinner" /></div>}
-
-        {data && (current ? (
+        {data && people.length === 0 && <p className="muted">No live listings in {data.city} yet.</p>}
+        {data && people.length > 0 && (
           <>
-            <div className="try-deck">
-              {next && <div className="try-under" aria-hidden><PreviewCard p={next.p} score={next.score} /></div>}
-              <PreviewCard key={current.p.key} p={current.p} score={current.score} leaving={leaving} />
+            <div className="try-grid">
+              {people.slice(0, shown).map(({ p, score }) => <PreviewCard key={p.key} p={p} score={score} onJoin={onJoin} />)}
             </div>
-            <div className="swipe-actions">
-              <button type="button" className="btn-round pass" onClick={() => decide('pass')} aria-label={`Pass on ${current.p.firstName}`}><Icon name="x" size={26} strokeWidth={3} /></button>
-              <button type="button" className="btn-round like" onClick={() => decide('like')} aria-label={`Like ${current.p.firstName}`}><Icon name="thumb" size={28} /></button>
+            <div className="try-more">
+              {shown < people.length && <button type="button" className="btn btn-ghost btn-sm" onClick={() => setShown((n) => n + PAGE)}>Show more listings</button>}
+              <span className="muted small">First names and the basics only until you join. No photos, no full names.</span>
             </div>
-            <p className="muted small center">{index + 1} of {people.length} in {data.city} · first names only until you join</p>
           </>
-        ) : (
-          <div className="card empty try-end">
-            <span className="icon-badge big"><Icon name="users" size={30} /></span>
-            <h3>That's everyone in {data.city} for now</h3>
-            <p className="muted">Sign up to see full profiles, real match scores and who likes you back.</p>
-            <div className="row gap center-row">
-              <button type="button" className="btn btn-primary" onClick={() => onJoin(null)}>Create my account</button>
-              <button type="button" className="btn btn-ghost" onClick={() => setIndex(0)}>Start over</button>
-            </div>
-          </div>
-        ))}
+        )}
       </div>
     </div>
   );

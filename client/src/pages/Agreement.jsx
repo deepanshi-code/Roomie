@@ -146,7 +146,7 @@ export default function Agreement() {
   return (
     <div className={`ag${both ? ' is-signed' : ''}`}>
       <div className="ag-crumbs no-print">
-        <Link to={`/chat/${id}`} className="link back-link"><Icon name="back" size={16} /> Back to chat with {firstName}</Link>
+        <Link to={`/messages/${id}`} className="link back-link"><Icon name="back" size={16} /> Back to chat with {firstName}</Link>
       </div>
 
       <div className="ag-layout">

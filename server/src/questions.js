@@ -33,6 +33,11 @@ export const QUESTIONS = [
     text: 'How much of the day are you at home?',
     options: ['Rarely — out all day', 'Some days', 'Most days (WFH / online classes)'],
   },
+  {
+    id: 'bathroom', category: 'schedule', short: 'Morning bathroom',
+    text: 'How long do you need the bathroom on a weekday morning?',
+    options: ['Under 10 minutes', '10–20 minutes', 'Over 20 minutes'],
+  },
 
   // Cleanliness
   {
@@ -49,6 +54,11 @@ export const QUESTIONS = [
     id: 'chores', category: 'cleanliness', short: 'Chores',
     text: 'How should chores be divided?',
     options: ['Fixed rota, written down', 'Take turns loosely', 'Whoever notices does it'],
+  },
+  {
+    id: 'deepClean', category: 'cleanliness', short: 'Deep cleaning',
+    text: 'How often should the flat get a proper clean (floors, bathroom, kitchen)?',
+    options: ['Every day or two', 'Every week', 'Every couple of weeks', 'When it clearly needs it'],
   },
 
   // Social
@@ -72,6 +82,11 @@ export const QUESTIONS = [
     text: 'What kind of relationship do you want with your roommate?',
     options: ['Polite, we keep to ourselves', 'Friendly chats now and then', 'Hang out often', 'Basically best friends'],
   },
+  {
+    id: 'lateNights', category: 'social', short: 'Coming home late',
+    text: 'How often do you get home after midnight?',
+    options: ['Almost never', 'Sometimes, on weekends', 'Several nights a week'],
+  },
 
   // Habits & food
   {
@@ -94,6 +109,11 @@ export const QUESTIONS = [
     text: 'How often do you cook?',
     options: ['Never — order in / mess', 'A few times a week', 'Daily'],
   },
+  {
+    id: 'groceries', category: 'habits', short: 'Sharing groceries',
+    text: 'Sharing groceries and kitchen staples?',
+    options: ['Everything separate', 'Share the basics (milk, oil, spices)', 'Shop and cook together'],
+  },
 
   // Home & money
   {
@@ -105,6 +125,16 @@ export const QUESTIONS = [
     id: 'bills', category: 'home', short: 'Splitting expenses',
     text: 'Splitting shared expenses (groceries, Wi-Fi, help)?',
     options: ['Track every rupee in an app', 'Split roughly, settle monthly', "Easygoing — it'll even out"],
+  },
+  {
+    id: 'ac', category: 'home', short: 'AC at night',
+    text: 'In summer, the AC or cooler at night?',
+    options: ['Off, a fan is enough', 'On for a few hours', 'On all night'],
+  },
+  {
+    id: 'borrowing', category: 'home', short: 'Borrowing things',
+    text: "Using each other's things (charger, utensils, snacks)?",
+    options: ['Ask first, every time', 'Small things are fine', "What's mine is yours"],
   },
 ];
 
@@ -129,6 +159,47 @@ export const GENDER_PREFS = [
   { id: 'any', label: 'Any gender' },
   { id: 'same', label: 'Same gender only' },
 ];
+
+export const WORK_STYLES = [
+  { id: 'student', label: 'Student, at college most days' },
+  { id: 'office', label: 'Office job' },
+  { id: 'hybrid', label: 'Hybrid: some days from home' },
+  { id: 'wfh', label: 'Work from home' },
+  { id: 'shifts', label: 'Shifts or night work' },
+];
+
+export const ROOM_TYPES = [
+  { id: 'private', label: 'My own room' },
+  { id: 'shared', label: 'Sharing a room is fine' },
+  { id: 'either', label: 'Either works' },
+];
+
+export const STAY_LENGTHS = [
+  { id: 'short', label: 'Under 6 months' },
+  { id: 'year', label: 'About a year' },
+  { id: 'long', label: 'More than a year' },
+];
+
+export const LANGUAGES = [
+  'English', 'Hindi', 'Garhwali', 'Kumaoni', 'Punjabi', 'Bengali', 'Marathi', 'Gujarati',
+  'Tamil', 'Telugu', 'Kannada', 'Malayalam', 'Urdu', 'Odia', 'Assamese', 'Nepali',
+];
+
+/** Written prompts people can answer in their own words (up to MAX_PROMPTS, MAX_PROMPT_LENGTH each). */
+export const PROMPTS = [
+  { id: 'ideal_sunday', label: 'My ideal Sunday at home' },
+  { id: 'house_rule', label: 'A house rule I swear by' },
+  { id: 'pet_peeve', label: 'My biggest pet peeve at home' },
+  { id: 'cook_for_you', label: 'Something I can cook for us' },
+  { id: 'after_work', label: 'After work or class, you will find me' },
+  { id: 'get_along', label: "We'll get along if you" },
+  { id: 'living_room', label: 'In the living room, you will find my' },
+  { id: 'best_roommate', label: 'The best roommate I ever had' },
+  { id: 'weekend', label: 'A typical weekend for me' },
+  { id: 'known_for', label: 'My friends know me for' },
+];
+export const MAX_PROMPTS = 3;
+export const MAX_PROMPT_LENGTH = 160;
 
 export const SUGGESTED_INTERESTS = [
   'Fitness', 'Yoga', 'Running', 'Cricket', 'Football', 'Gaming', 'Movies', 'Anime',

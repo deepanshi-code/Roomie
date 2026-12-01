@@ -9,7 +9,7 @@ import { markSeen, readSeen } from '../seen.js';
 import Chat from './Chat.jsx';
 
 /**
- * The inbox, used for both /matches and /chat/:matchId.
+ * The inbox, used for both /messages and /messages/:matchId.
  * Wide screens: list | chat | details side by side. Phones: the list and the chat are separate screens.
  */
 export default function Matches() {
@@ -43,9 +43,9 @@ export default function Matches() {
     return (
       <div className="card empty fade-up">
         <span className="icon-badge big"><Icon name="users" size={30} /></span>
-        <h2>No matches yet</h2>
-        <p className="muted">When you and someone else both like each other, they show up here and you can chat.</p>
-        <Link className="btn btn-primary" to="/discover">Start discovering</Link>
+        <h2>No conversations yet</h2>
+        <p className="muted">When someone accepts your request, or you accept theirs, the conversation shows up here.</p>
+        <Link className="btn btn-primary" to="/browse">Browse listings</Link>
       </div>
     );
   }
@@ -59,8 +59,8 @@ export default function Matches() {
         <section className="chat-pane card inbox-placeholder">
           <span className="icon-badge big"><Icon name="chat" size={30} /></span>
           <h2>Pick a conversation</h2>
-          <p className="muted">Choose someone on the left to chat. Each chat shows why you match, what to talk about first, and your roommate agreement.</p>
-          <Link to="/discover" className="btn btn-ghost btn-sm">Find more people</Link>
+          <p className="muted">Choose someone on the left to chat. Each chat shows where your habits agree, what to talk about first, and your house agreement.</p>
+          <Link to="/browse" className="btn btn-ghost btn-sm">Browse listings</Link>
         </section>
       )}
     </div>

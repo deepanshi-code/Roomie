@@ -4,52 +4,46 @@ import Icon from '../components/Icon.jsx';
 /**
  * Intro carousel shown to logged-out visitors, like the first-run screens in most apps.
  * Swipe (or drag, use the arrow keys, tap the dots or "Next") through:
- *   hello → नमस्ते → how swiping works → matching & chat → house rules → get started
+ *   hello → नमस्ते → listings → requests & chat → house rules → get started
  */
 const SLIDES = [
   { kind: 'hello', text: 'hello', lang: 'en', font: 'script', label: 'Hello' },
   { kind: 'hello', text: 'नमस्ते', lang: 'hi', font: 'kalam', label: 'Namaste, hello in Hindi' },
   {
-    kind: 'info', art: 'swipe', title: 'Swipe to find your roommate',
-    text: 'Each card is a person near you. Swipe right (or tap the thumbs-up) if you could live with them, left to pass.',
+    kind: 'info', art: 'listings', title: 'Browse rooms and roommates',
+    text: 'Post a room you have, or what you are looking for. Browse listings with the rent, the details and how well daily habits fit.',
   },
   {
-    kind: 'info', art: 'match', title: 'Match, then chat',
-    text: "When you both swipe right, it's a match. Only then can you message each other, so no strangers in your inbox.",
+    kind: 'info', art: 'request', title: 'Send a request, then chat',
+    text: 'Introduce yourself with a short note. Chat opens only if they accept, so nobody can message you out of the blue.',
   },
   {
     kind: 'info', art: 'rules', title: 'Agree on house rules',
     text: 'Before moving in, Roomie drafts simple house rules from both your answers. Edit them together and agree.',
   },
-  { kind: 'start', title: 'Ready to find your roommate?', text: 'It takes about 3 minutes to set up.' },
+  { kind: 'start', title: 'Ready to find your place?', text: 'Setup takes about 4 minutes.' },
 ];
 const SWIPE_PX = 50;
 
-function SwipeArt() {
+function ListingsArt() {
   return (
-    <div className="art art-swipe" aria-hidden>
-      <div className="art-card back" />
-      <div className="art-card front">
-        <div className="art-hero"><span>AR</span><b className="art-stamp">LIKE</b></div>
-        <div className="art-lines"><i /><i /><i className="short" /></div>
+    <div className="art art-rules" aria-hidden>
+      <div className="art-doc">
+        {[['Room in a 2 BHK, Clement Town', '₹7,000'], ['Looking for a room, Prem Nagar', '₹5–8k'], ['Room in a 3 BHK, Rajpur Road', '₹9,500']].map(([t, r], n) => (
+          <div key={t} className="art-rule" style={{ animationDelay: `${0.25 + n * 0.18}s` }}>
+            <span><Icon name={n === 1 ? 'search' : 'building'} size={14} strokeWidth={2.4} /></span>{t}<b className="art-price">{r}</b>
+          </div>
+        ))}
       </div>
-      <span className="art-btn pass"><Icon name="x" size={20} strokeWidth={3} /></span>
-      <span className="art-btn like"><Icon name="thumb" size={22} /></span>
-      <span className="art-hand"><Icon name="chevron" size={26} strokeWidth={3} /></span>
     </div>
   );
 }
 
-function MatchArt() {
+function RequestArt() {
   return (
     <div className="art art-match" aria-hidden>
-      <div className="art-avatars">
-        <span className="a1">AR</span>
-        <span className="art-heart"><Icon name="key" size={20} /></span>
-        <span className="a2">KM</span>
-      </div>
-      <div className="art-bubble left">Hi! Still looking near campus?</div>
-      <div className="art-bubble right">Yes! Coffee this weekend?</div>
+      <div className="art-bubble left">Hi! I am a student, out at college most days. Is the room free from January?</div>
+      <div className="art-sign art-request-actions"><span>Decline</span><span className="on">Accept</span></div>
     </div>
   );
 }
@@ -69,7 +63,7 @@ function RulesArt() {
   );
 }
 
-const ART = { swipe: SwipeArt, match: MatchArt, rules: RulesArt };
+const ART = { listings: ListingsArt, request: RequestArt, rules: RulesArt };
 
 export default function Welcome({ onDone }) {
   const [index, setIndex] = useState(0);

@@ -44,33 +44,48 @@ test('register → onboard → discover → mutual like → chat', async () => {
 
   const ta = a.data.token;
   const tb = b.data.token;
-  assert.equal((await call('/discover', { token: ta })).status, 400, 'must onboard first');
+  assert.equal((await call('/listings', { token: ta })).status, 400, 'must finish setup first');
 
   const upd = await call('/me', { method: 'PUT', token: ta, body: profile });
   assert.equal(upd.status, 200);
   assert.equal(upd.data.user.onboarded, true);
   await call('/me', { method: 'PUT', token: tb, body: profile });
 
-  const disc = await call('/discover', { token: ta });
-  assert.equal(disc.data.results.length, 1);
-  assert.equal(disc.data.results[0].user.id, b.data.user.id);
-  assert.equal(disc.data.results[0].user.email, undefined, 'email must not leak');
-  assert.equal(disc.data.results[0].user.answers, undefined, 'raw answers must not leak');
+  // Finishing setup creates a listing ("either" housing → looking for a room, live straight away).
+  const bListing = (await call('/me/listing', { token: tb })).data.listing;
+  assert.deepEqual([bListing.kind, bListing.status], ['seeking', 'active']);
 
-  const like1 = await call('/swipes', { method: 'POST', token: ta, body: { toId: b.data.user.id, action: 'like' } });
-  assert.equal(like1.data.matched, false);
-  assert.equal((await call('/discover', { token: ta })).data.results.length, 0, 'swiped users disappear');
+  const browse = await call('/listings', { token: ta });
+  assert.equal(browse.data.results.length, 1);
+  assert.equal(browse.data.results[0].owner.id, b.data.user.id);
+  assert.equal(browse.data.results[0].owner.email, undefined, 'email must not leak');
+  assert.equal(browse.data.results[0].owner.answers, undefined, 'raw answers must not leak');
+  assert.equal(browse.data.results[0].relation.status, 'none');
 
-  const like2 = await call('/swipes', { method: 'POST', token: tb, body: { toId: a.data.user.id, action: 'like' } });
-  assert.equal(like2.data.matched, true);
-  const { matchId } = like2.data;
+  // A sends a request with a note; a second one is refused while the first is waiting.
+  const req1 = await call('/requests', { method: 'POST', token: ta, body: { listingId: bListing.id, note: '  Hi! Is it still free?  ' } });
+  assert.equal(req1.status, 201);
+  assert.equal(req1.data.request.note, 'Hi! Is it still free?');
+  assert.equal((await call('/requests', { method: 'POST', token: ta, body: { listingId: bListing.id } })).status, 409);
+  assert.equal((await call('/requests', { method: 'POST', token: ta, body: { listingId: (await call('/me/listing', { token: ta })).data.listing.id } })).status, 404, "can't request your own listing");
+
+  const inbox = await call('/requests', { token: tb });
+  assert.equal(inbox.data.pendingReceived, 1);
+  assert.equal(inbox.data.received[0].user.id, a.data.user.id);
+  assert.equal((await call(`/requests/${req1.data.request.id}/accept`, { method: 'POST', token: ta })).status, 404, 'only the recipient can accept');
+
+  const accepted = await call(`/requests/${req1.data.request.id}/accept`, { method: 'POST', token: tb });
+  assert.equal(accepted.status, 200);
+  const { matchId } = accepted.data;
+  assert.equal((await call(`/listings/${bListing.id}`, { token: ta })).data.relation.status, 'connected');
+  assert.deepEqual((await call(`/matches/${matchId}/messages`, { token: tb })).data.messages.map((m) => m.body), ['Hi! Is it still free?'], 'the note opens the chat');
 
   const sent = await call(`/matches/${matchId}/messages`, { method: 'POST', token: ta, body: { body: '  Hi!  ' } });
   assert.equal(sent.status, 201);
   assert.equal(sent.data.message.body, 'Hi!');
 
   const msgs = await call(`/matches/${matchId}/messages`, { token: tb });
-  assert.deepEqual(msgs.data.messages.map((m) => m.body), ['Hi!']);
+  assert.deepEqual(msgs.data.messages.map((m) => m.body), ['Hi! Is it still free?', 'Hi!']);
 
   const list = await call('/matches', { token: tb });
   assert.equal(list.data.matches[0].lastMessage.body, 'Hi!');
@@ -85,6 +100,13 @@ test('register → onboard → discover → mutual like → chat', async () => {
   assert.equal((await call(`/users/${b.data.user.id}`, { token: ta })).status, 404);
 });
 
+/** Make x and y connected the new way: x requests y's listing, y accepts. Returns the matchId. */
+async function connect(x, y) {
+  const listing = (await call('/me/listing', { token: y.token })).data.listing;
+  const r = await call('/requests', { method: 'POST', token: x.token, body: { listingId: listing.id } });
+  return (await call(`/requests/${r.data.request.id}/accept`, { method: 'POST', token: y.token })).data.matchId;
+}
+
 test('roommate agreement: generate → edit resets → both agree → stale version rejected', async () => {
   const mk = async (email) => {
     const r = await call('/auth/register', { method: 'POST', body: { email, password: 'password1', name: email[0].toUpperCase(), acceptTerms: true } });
@@ -93,8 +115,7 @@ test('roommate agreement: generate → edit resets → both agree → stale vers
   };
   const x = await mk('x@test.dev');
   const y = await mk('y@test.dev');
-  await call('/swipes', { method: 'POST', token: x.token, body: { toId: y.user.id, action: 'like' } });
-  const { data: { matchId } } = await call('/swipes', { method: 'POST', token: y.token, body: { toId: x.user.id, action: 'like' } });
+  const matchId = await connect(x, y);
 
   const first = (await call(`/matches/${matchId}/agreement`, { token: x.token })).data.agreement;
   assert.ok(first.clauses.length >= 10);
@@ -158,19 +179,41 @@ test('hidden gender is never sent to others but still used for matching', async 
   assert.equal(hidden.data.user.showGender, false);
   assert.equal(hidden.data.user.gender, 'female', 'you still see your own gender');
 
-  const disc = await call('/discover', { token: s.token });
-  const card = disc.data.results.find((r) => r.user.id === h.id);
+  const disc = await call('/listings', { token: s.token });
+  const card = disc.data.results.find((r) => r.owner.id === h.id);
   assert.ok(card, '"same gender only" still matches on the hidden gender');
-  assert.equal(card.user.gender, null);
-  assert.equal(card.user.showGender, undefined, 'the setting itself is private');
+  assert.equal(card.owner.gender, null);
+  assert.equal(card.owner.showGender, undefined, 'the setting itself is private');
   assert.equal((await call(`/users/${h.id}`, { token: s.token })).data.user.gender, null);
 
-  await call('/swipes', { method: 'POST', token: h.token, body: { toId: s.id, action: 'like' } });
-  const like = await call('/swipes', { method: 'POST', token: s.token, body: { toId: h.id, action: 'like' } });
-  assert.equal(like.data.matched, true);
+  const matchId = await connect(h, s);
+  assert.ok(matchId);
   assert.equal((await call('/matches', { token: s.token })).data.matches[0].user.gender, null);
-  assert.equal((await call(`/matches/${like.data.matchId}`, { token: s.token })).data.user.gender, null);
+  assert.equal((await call(`/matches/${matchId}`, { token: s.token })).data.user.gender, null);
 
   await call('/me', { method: 'PUT', token: h.token, body: { showGender: true } });
   assert.equal((await call(`/users/${h.id}`, { token: s.token })).data.user.gender, 'female');
+});
+
+test('profile details and written prompts are validated and shown to others', async () => {
+  const r = await call('/auth/register', { method: 'POST', body: { email: 'details@test.dev', password: 'password1', name: 'Dee Tails', acceptTerms: true } });
+  const t = r.data.token;
+  const ok = await call('/me', { method: 'PUT', token: t, body: {
+    ...profile, hometown: '  Almora ', languages: ['Hindi', 'English', 'Klingon'], workStyle: 'hybrid', roomType: 'private', stayLength: 'long',
+    prompts: [{ id: 'house_rule', answer: '  Lights   off by 11. ' }, { id: 'pet_peeve', answer: '' }],
+  } });
+  assert.equal(ok.status, 200);
+  const u = ok.data.user;
+  assert.equal(u.hometown, 'Almora');
+  assert.deepEqual(u.languages, ['Hindi', 'English'], 'unknown languages are dropped');
+  assert.deepEqual([u.workStyle, u.roomType, u.stayLength], ['hybrid', 'private', 'long']);
+  assert.deepEqual(u.prompts, [{ id: 'house_rule', answer: 'Lights off by 11.' }], 'whitespace tidied, empty answers dropped');
+
+  const bad = async (body) => (await call('/me', { method: 'PUT', token: t, body })).status;
+  assert.equal(await bad({ workStyle: 'astronaut' }), 400);
+  assert.equal(await bad({ prompts: [{ id: 'made_up', answer: 'x' }] }), 400);
+  assert.equal(await bad({ prompts: [{ id: 'house_rule', answer: 'a' }, { id: 'house_rule', answer: 'b' }] }), 400);
+  assert.equal(await bad({ prompts: [{ id: 'house_rule', answer: 'x'.repeat(161) }] }), 400);
+  assert.equal(await bad({ prompts: ['a', 'b', 'c', 'd'] }), 400);
+  assert.equal((await call('/me', { method: 'PUT', token: t, body: { workStyle: '' } })).data.user.workStyle, null, 'empty clears it');
 });

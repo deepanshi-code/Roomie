@@ -122,7 +122,7 @@ export default function Chat({ id, onSeen, onRemoved }) {
     if (r.matchId !== id) return;
     if (reportingRef.current) { removedWhileReporting.current = true; return; }
     onRemoved?.(id);
-    navigate('/matches');
+    navigate('/messages');
   });
 
   function onType(e) {
@@ -159,7 +159,7 @@ export default function Chat({ id, onSeen, onRemoved }) {
 
   async function unmatch() {
     setMenu(false);
-    if (!window.confirm(`Unmatch ${info.user.name}? Your chat will be deleted.`)) return;
+    if (!window.confirm(`Remove your connection with ${info.user.name}? Your chat and house agreement will be deleted.`)) return;
     try {
       await api(`/matches/${id}`, { method: 'DELETE' });
     } catch (err) {
@@ -167,7 +167,7 @@ export default function Chat({ id, onSeen, onRemoved }) {
       return;
     }
     onRemoved?.(id);
-    navigate('/matches');
+    navigate('/messages');
   }
 
   async function block() {
@@ -180,7 +180,7 @@ export default function Chat({ id, onSeen, onRemoved }) {
       return;
     }
     onRemoved?.(id);
-    navigate('/matches');
+    navigate('/messages');
   }
 
   function openReport() {
@@ -197,7 +197,7 @@ export default function Chat({ id, onSeen, onRemoved }) {
     setReporting(false);
     if (blocked || removedWhileReporting.current) {
       onRemoved?.(id);
-      navigate('/matches');
+      navigate('/messages');
     }
   }
   const reportDone = ({ blocked }) => closeReport(blocked);
@@ -218,14 +218,14 @@ export default function Chat({ id, onSeen, onRemoved }) {
     <>
       <section className="chat-pane card" aria-label={`Chat with ${first}`}>
         <header className="chat-head">
-          <Link to="/matches" className="back icon-btn" aria-label="Back to matches"><Icon name="back" /></Link>
+          <Link to="/messages" className="back icon-btn" aria-label="Back to messages"><Icon name="back" /></Link>
           <Link to={`/users/${info.user.id}`} className="chat-who">
             <Avatar name={info.user.name} photo={info.user.photos?.[0]?.url} size={42} />
             <div>
               <b className="ellipsis">{info.user.name} <VerifiedBadge verified={info.user.verified} compact /></b>
               {typing
                 ? <span className="small typing-text">typing…</span>
-                : <span className="muted small ellipsis">{info.compatibility.score}% match{info.user.occupation ? ` · ${info.user.occupation}` : ''}</span>}
+                : <span className="muted small ellipsis">{info.compatibility.score}% habit fit{info.user.occupation ? ` · ${info.user.occupation}` : ''}</span>}
             </div>
           </Link>
           <Link to={`/agreement/${id}`} className="tool-chip accent chat-agree"><Icon name="doc" size={16} /><span>Agreement</span></Link>
@@ -240,7 +240,7 @@ export default function Chat({ id, onSeen, onRemoved }) {
               <div className="menu" role="menu">
                 <Link role="menuitem" to={`/users/${info.user.id}`}><Icon name="sparkle" size={18} />View comparison</Link>
                 <Link role="menuitem" to={`/agreement/${id}`}><Icon name="doc" size={18} />Roommate agreement</Link>
-                <button type="button" role="menuitem" onClick={unmatch}><Icon name="x" size={18} />Unmatch</button>
+                <button type="button" role="menuitem" onClick={unmatch}><Icon name="x" size={18} />Remove connection</button>
                 <button type="button" role="menuitem" onClick={openReport}><Icon name="flag" size={18} />Report</button>
                 <button type="button" role="menuitem" className="danger" onClick={block}><Icon name="ban" size={18} />Block</button>
               </div>
@@ -252,8 +252,8 @@ export default function Chat({ id, onSeen, onRemoved }) {
           {messages.length === 0 ? (
             <div className="chat-empty fade-up">
               <span className="avatar-ring"><Avatar name={info.user.name} photo={info.user.photos?.[0]?.url} size={84} /></span>
-              <h3>You and {first} both said yes</h3>
-              <p className="muted small">{info.compatibility.score}% match. Start with something real about living together:</p>
+              <h3>You're connected with {first}</h3>
+              <p className="muted small">{info.compatibility.score}% habit fit. Start with something practical about living together:</p>
               <div className="chat-empty-list">
                 {suggestions.slice(0, 4).map((q) => (
                   <button type="button" key={q} className="suggestion" onClick={() => fillPrompt(q)}>
@@ -263,7 +263,7 @@ export default function Chat({ id, onSeen, onRemoved }) {
               </div>
             </div>
           ) : (
-            <div className="match-note"><Icon name="home" size={14} />You matched with {first}. Be kind, and keep money talk for after you've met.</div>
+            <div className="match-note"><Icon name="home" size={14} />You're connected with {first}. Visit the place before any money changes hands.</div>
           )}
           {grouped.map((m) => (
             <Fragment key={m.id}>

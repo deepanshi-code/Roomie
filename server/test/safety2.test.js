@@ -73,11 +73,14 @@ async function person(extra = {}, { onboard = true } = {}) {
   }
   return { id: r.data.user.id, token: r.data.token, email };
 }
+/** Connect x and y the way people do: x sends a request about y's listing, y accepts. */
 async function matchUp(x, y) {
-  await call('/api/swipes', { method: 'POST', token: x.token, body: { toId: y.id, action: 'like' } });
-  const r = await call('/api/swipes', { method: 'POST', token: y.token, body: { toId: x.id, action: 'like' } });
-  assert.equal(r.data.matched, true);
-  return r.data.matchId;
+  const listing = (await call('/api/me/listing', { token: y.token })).data.listing;
+  const r = await call('/api/requests', { method: 'POST', token: x.token, body: { listingId: listing.id } });
+  assert.equal(r.status, 201, 'request sent');
+  const a = await call(`/api/requests/${r.data.request.id}/accept`, { method: 'POST', token: y.token });
+  assert.equal(a.status, 200, 'request accepted');
+  return a.data.matchId;
 }
 const say = (token, matchId, body) => call(`/api/matches/${matchId}/messages`, { method: 'POST', token, body: { body } });
 
@@ -128,7 +131,7 @@ test('GET /users/:id: only for onboarded viewers who could see the person in Dis
   const matchId = await matchUp(target, ok);
   await call('/api/me', { method: 'PUT', token: ok.token, body: { city: 'Pune' } });
   const r = await call(`/api/users/${target.id}`, { token: ok.token });
-  assert.deepEqual([r.status, r.data.relation], [200, { status: 'matched', matchId }]);
+  assert.deepEqual([r.status, r.data.relation], [200, { status: 'connected', matchId }]);
 });
 
 /* --------------------------- D4 + D11: evidence ---------------------------- */
@@ -219,20 +222,19 @@ test('suspension: login 403, tokens 403, hidden everywhere; unsuspend restores',
   assert.equal(login.data.token, undefined);
   const wrong = await call('/api/auth/login', { method: 'POST', body: { email: bad.email, password: 'nope-nope' } });
   assert.equal(wrong.status, 401, 'a wrong password does not reveal the suspension');
-  for (const p of ['/api/me', '/api/discover', '/api/matches', '/api/me/export']) {
+  for (const p of ['/api/me', '/api/listings', '/api/requests', '/api/matches', '/api/me/export']) {
     const r = await call(p, { token: bad.token });
     assert.deepEqual([r.status, r.data.error], [403, SUSPENDED], p);
   }
 
-  const disc = (await call('/api/discover', { token: third.token })).data.results.map((r) => r.user.id);
-  assert.equal(disc.includes(bad.id), false, 'not in Discover');
+  const disc = (await call('/api/listings', { token: third.token })).data.results.map((r) => r.owner.id);
+  assert.equal(disc.includes(bad.id), false, 'not in Browse');
   assert.equal(disc.includes(friend.id), true);
   assert.equal((await call(`/api/users/${bad.id}`, { token: third.token })).status, 404);
   assert.equal((await call(`/api/users/${bad.id}`, { token: friend.token })).status, 404, 'hidden from matches too');
   assert.equal((await call('/api/matches', { token: friend.token })).data.matches.length, 0);
   assert.equal((await call(`/api/matches/${matchId}`, { token: friend.token })).status, 404);
   assert.equal((await say(friend.token, matchId, 'hi')).status, 404);
-  assert.equal((await call('/api/swipes', { method: 'POST', token: third.token, body: { toId: bad.id, action: 'like' } })).status, 404);
   const preview = await call(`/api/public/preview?city=${city}`);
   assert.equal(preview.data.cities.some((c) => c.city === city), false, 'city drops below 3 people');
 

@@ -106,7 +106,7 @@ export function DeleteAccountDialog({ onClose, onDeleted }) {
         <p className="muted small">This can't be undone. It permanently removes:</p>
         <ul className="ts-delete-list">
           <li>Your profile, photos and lifestyle answers</li>
-          <li>Your likes, matches, chats and house agreements</li>
+          <li>Your listing, requests, connections, chats and house agreements</li>
           <li>Your email verification and the reports you filed</li>
         </ul>
         <p className="muted small">Want a copy first? Close this and use "Download my data".</p>

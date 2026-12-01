@@ -7,6 +7,8 @@ import { ThemeProvider } from './context/ThemeContext.jsx';
 import './index.css';
 import './legal.css';
 import './trust.css';
+import './feed.css';
+import './market.css';
 
 ReactDOM.createRoot(document.getElementById('root')).render(
   <React.StrictMode>

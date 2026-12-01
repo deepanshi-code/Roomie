@@ -74,6 +74,7 @@ export const limits = {
   register: createLimiter({ windowMs: HOUR, max: 20 }), // per IP
   message: createLimiter({ windowMs: MIN, max: 40 }), // per user
   report: createLimiter({ windowMs: 24 * HOUR, max: 10 }), // per user
+  request: createLimiter({ windowMs: 24 * HOUR, max: 25 }), // connection requests sent, per user
   deleteAccount: createLimiter({ windowMs: 15 * MIN, max: 5 }), // wrong passwords, per user
 };
 

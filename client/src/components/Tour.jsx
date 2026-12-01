@@ -9,10 +9,11 @@ const GAP = 14; // space between highlight and tooltip
  * what it does. steps: [{ target: CSS selector, title, text }]. Steps whose target isn't on the
  * page, or is hidden (e.g. desktop-only links on a phone), are skipped automatically.
  */
-const isVisible = (sel) => {
-  const el = document.querySelector(sel);
-  return !!el && el.getClientRects().length > 0 && getComputedStyle(el).visibility !== 'hidden';
-};
+const shown = (el) => el.getClientRects().length > 0 && getComputedStyle(el).visibility !== 'hidden';
+// A target may be a selector list ("a, b"): use the first element that is actually on screen,
+// so desktop-only and phone-only versions of the same control both work.
+const findTarget = (sel) => [...document.querySelectorAll(sel)].find(shown) ?? null;
+const isVisible = (sel) => !!findTarget(sel);
 
 export default function Tour({ steps, onClose }) {
   const [i, setI] = useState(0);
@@ -25,7 +26,7 @@ export default function Tour({ steps, onClose }) {
   const isLast = i === available.length - 1;
 
   const measure = useCallback(() => {
-    const el = step && document.querySelector(step.target);
+    const el = step && findTarget(step.target);
     if (!el) { setRect(null); return; }
     const r = el.getBoundingClientRect();
     setRect({ top: r.top - PAD, left: r.left - PAD, width: r.width + PAD * 2, height: r.height + PAD * 2 });
@@ -33,7 +34,7 @@ export default function Tour({ steps, onClose }) {
 
   // Bring the target into view, then measure it.
   useEffect(() => {
-    const el = step && document.querySelector(step.target);
+    const el = step && findTarget(step.target);
     if (!el) return undefined;
     el.scrollIntoView({ block: 'center', behavior: 'smooth' });
     const t = setTimeout(measure, 350);

@@ -108,7 +108,7 @@ const sections = [
           threats or a member under 18, they may act without warning.
         </p>
         <p>
-          While your account is suspended you can't log in, your profile isn't shown to anyone, and you don't appear in other members' matches.
+          While your account is suspended you can't log in, your profile isn't shown to anyone, and your listing and conversations are hidden from other members.
           If you think a suspension is a mistake, contact the people running {SITE.name}.
         </p>
         <p>You can stop using {SITE.name} and delete your account at any time from Profile → Privacy & account, or from Account during setup.</p>
@@ -137,7 +137,7 @@ const sections = [
         <ul>
           <li>It will always be available or free of errors.</li>
           <li>Information other members give about themselves or a flat is true.</li>
-          <li>You will find a roommate, or that a match will work out.</li>
+          <li>You will find a room or a roommate, or that a connection will work out.</li>
         </ul>
       </>
     ),

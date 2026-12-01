@@ -37,6 +37,11 @@ export function Basics({ user, meta, includePreference = false }) {
     ['wallet', 'Budget / month', `${formatINR(user.budgetMin)} – ${formatINR(user.budgetMax)}`],
     ['door', 'Move-in', formatDate(user.moveIn)],
     ['key', 'Housing', labelFor(meta?.housing, user.housing)],
+    ['home', 'Hometown', user.hometown || '—'],
+    ['chat', 'Languages', user.languages?.length ? user.languages.join(', ') : '—'],
+    ['clock', 'Work style', labelFor(meta?.workStyles, user.workStyle) ?? '—'],
+    ['users', 'Room', labelFor(meta?.roomTypes, user.roomType) ?? '—'],
+    ['box', 'Plans to stay', labelFor(meta?.stayLengths, user.stayLength) ?? '—'],
   ];
   if (includePreference) rows.push(['users', 'Roommate preference', labelFor(meta?.genderPrefs, user.genderPref)]);
   return (

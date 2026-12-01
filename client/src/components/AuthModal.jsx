@@ -50,7 +50,7 @@ export default function AuthModal({ initialMode = 'register', note = '', onClose
           <span className="brand-mark"><Icon name="home" size={20} /></span>
           <h2 id="auth-title">{mode === 'login' ? 'Welcome back' : 'Find your roommate'}</h2>
           <p className="muted small">
-            {mode === 'login' ? 'Log in to see your matches and messages.' : 'Free to join. Setup takes about 3 minutes.'}
+            {mode === 'login' ? 'Log in to see listings, requests and messages.' : 'Free to join. Setup takes about 4 minutes.'}
           </p>
         </div>
         {note && <p className="info-box auth-note"><Icon name="home" size={16} /> {note}</p>}

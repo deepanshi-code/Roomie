@@ -140,6 +140,13 @@ addColumn('users', 'verified_type', 'TEXT');
 addColumn('users', 'verified_org', 'TEXT');
 addColumn('users', 'verified_at', 'TEXT');
 addColumn('users', 'show_gender', 'INTEGER NOT NULL DEFAULT 1');
+// Extra profile details and written prompts (all optional).
+addColumn('users', 'hometown', 'TEXT');
+addColumn('users', 'languages', "TEXT NOT NULL DEFAULT '[]'");
+addColumn('users', 'work_style', 'TEXT');
+addColumn('users', 'room_type', 'TEXT');
+addColumn('users', 'stay_length', 'TEXT');
+addColumn('users', 'prompts', "TEXT NOT NULL DEFAULT '[]'");
 // Which Terms version the user accepted at sign-up, and when (NULL for accounts made before this).
 addColumn('users', 'terms_version', 'TEXT');
 addColumn('users', 'terms_accepted_at', 'TEXT');
@@ -147,6 +154,70 @@ addColumn('users', 'photo_visibility', "TEXT NOT NULL DEFAULT 'everyone'");
 // Set by the moderation CLI (npm run reports -- --suspend <id>). NULL = not suspended.
 addColumn('users', 'suspended_at', 'TEXT');
 db.exec('CREATE UNIQUE INDEX IF NOT EXISTS idx_users_verified_email ON users(verified_email) WHERE verified_email IS NOT NULL');
+
+/*
+ * Listings and connection requests (replace the old swipe model).
+ * - Every member has one listing: a room they offer, or themselves looking for a room.
+ * - People connect by sending a request (with an optional note) about a listing; the owner accepts
+ *   or declines. Accepting creates a row in `matches` (shown to people as a "connection"), which is
+ *   what chat, the house agreement and reports already hang off.
+ */
+db.exec(`
+CREATE TABLE IF NOT EXISTS listings (
+  id             INTEGER PRIMARY KEY AUTOINCREMENT,
+  user_id        INTEGER NOT NULL UNIQUE REFERENCES users(id) ON DELETE CASCADE,
+  kind           TEXT NOT NULL CHECK (kind IN ('room', 'seeking')),
+  title          TEXT NOT NULL,
+  description    TEXT,
+  rent           INTEGER,            -- room: one person's share per month
+  deposit        INTEGER,            -- room: one person's share
+  flat_type      TEXT,
+  furnishing     TEXT,
+  household      TEXT,               -- who lives there now (room) / who they'd like to live with (seeking)
+  flatmates      INTEGER,            -- people already living there (room)
+  room_type      TEXT,               -- private / shared
+  available_from TEXT,
+  amenities      TEXT NOT NULL DEFAULT '[]',
+  status         TEXT NOT NULL DEFAULT 'active' CHECK (status IN ('active', 'paused')),
+  created_at     TEXT NOT NULL DEFAULT ${NOW},
+  updated_at     TEXT NOT NULL DEFAULT ${NOW}
+);
+
+CREATE TABLE IF NOT EXISTS listing_photos (
+  id         INTEGER PRIMARY KEY AUTOINCREMENT,
+  listing_id INTEGER NOT NULL REFERENCES listings(id) ON DELETE CASCADE,
+  filename   TEXT NOT NULL,
+  position   INTEGER NOT NULL DEFAULT 0,
+  created_at TEXT NOT NULL DEFAULT ${NOW}
+);
+
+CREATE TABLE IF NOT EXISTS requests (
+  id           INTEGER PRIMARY KEY AUTOINCREMENT,
+  from_id      INTEGER NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+  to_id        INTEGER NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+  listing_id   INTEGER REFERENCES listings(id) ON DELETE SET NULL,
+  note         TEXT,
+  status       TEXT NOT NULL DEFAULT 'pending' CHECK (status IN ('pending', 'accepted', 'declined', 'withdrawn')),
+  created_at   TEXT NOT NULL DEFAULT ${NOW},
+  responded_at TEXT
+);
+CREATE INDEX IF NOT EXISTS idx_requests_to ON requests(to_id, status);
+CREATE INDEX IF NOT EXISTS idx_requests_from ON requests(from_id, status);
+
+CREATE TABLE IF NOT EXISTS saved_listings (
+  user_id    INTEGER NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+  listing_id INTEGER NOT NULL REFERENCES listings(id) ON DELETE CASCADE,
+  created_at TEXT NOT NULL DEFAULT ${NOW},
+  PRIMARY KEY (user_id, listing_id)
+);
+
+CREATE TABLE IF NOT EXISTS hidden_listings (
+  user_id    INTEGER NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+  listing_id INTEGER NOT NULL REFERENCES listings(id) ON DELETE CASCADE,
+  created_at TEXT NOT NULL DEFAULT ${NOW},
+  PRIMARY KEY (user_id, listing_id)
+);
+`);
 
 /** Run fn inside a transaction; rolls back on error. */
 export function transaction(fn) {

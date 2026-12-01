@@ -1,0 +1,46 @@
+/* ------------------------------------------------------------------------
+   Shared refinements: profile page header, the written-prompt editor and readable
+   text colours for every theme. (The marketplace layout itself is in market.css.)
+   ------------------------------------------------------------------------ */
+/* ---------- Your own profile ---------- */
+.main:has(.pf-wrap) { max-width: 1120px; }
+.pf-top { display: flex; align-items: flex-end; justify-content: space-between; gap: 16px; margin-bottom: 18px; }
+.pf-title { margin: 0; font-size: 2rem; }
+
+/* ---------- Written prompts ---------- */
+.ob2-hint { margin: -6px 0 0; }
+.pe { display: grid; gap: 10px; }
+.pe-card { display: grid; gap: 8px; padding: 14px; border: 1px solid var(--border); border-radius: 14px; background: var(--surface); }
+.pe-card-head { display: flex; gap: 8px; align-items: center; }
+.pe-card-head select { flex: 1; min-width: 0; font-weight: 700; border-radius: 10px; }
+.pe-remove { width: 34px; height: 34px; flex-shrink: 0; }
+.pe-card textarea { border-radius: 10px; resize: vertical; font-size: 0.98rem; line-height: 1.45; }
+.pe-count { justify-self: end; }
+.pe-add { display: flex; align-items: center; gap: 8px; width: 100%; padding: 14px 16px; border: 1px dashed var(--border); border-radius: 14px; background: none; color: var(--text); font-weight: 700; text-align: left; }
+.pe-add .muted { margin-left: auto; }
+.pe-add:hover { border-color: var(--accent); color: var(--accent); }
+.pe-pick { display: grid; gap: 6px; padding: 10px; border: 1px solid var(--border); border-radius: 14px; background: var(--surface); }
+.pe-option { display: flex; justify-content: space-between; align-items: center; gap: 8px; padding: 11px 12px; border: 0; border-radius: 10px; background: var(--surface-2); color: var(--text); font-size: 0.95rem; font-weight: 600; text-align: left; }
+.pe-option:hover { background: var(--primary-soft); }
+.pe-cancel { justify-self: center; padding: 6px; }
+
+/* ---------- Professional polish for the default Home theme ---------- */
+:root:not([data-theme]), [data-theme='home'] {
+  --bg: #f7f6f2;
+  --surface-2: #f1eee7;
+  --border: #e6e1d6;
+  --text: #17211c;
+  --shadow: 0 1px 2px rgba(23, 33, 28, 0.05), 0 8px 24px rgba(23, 33, 28, 0.06);
+}
+[data-theme='home'] .topbar, :root:not([data-theme]) .topbar { background: rgba(247, 246, 242, 0.86); }
+.btn-primary { box-shadow: none; }
+.btn-primary:hover { filter: brightness(1.06); }
+.card { box-shadow: var(--shadow); }
+
+/* ---------- Readable text in the light themes ----------
+   Measured with a contrast check (WCAG AA: 4.5:1 for body text, 3:1 for large text).
+   Text colours are a little darker than the fills, so labels on pale backgrounds stay legible. */
+:root:not([data-theme]), [data-theme='home'] { --muted: #56625c; --good: #126b34; --ok: #9a4a06; --low: #b03a0b; }
+[data-theme='sunset'] { --accent: #c9303d; --muted: #5d5470; --good: #0e7a3c; --ok: #9a5300; --low: #c0283c; }
+[data-theme='ocean'] { --accent: #0e6f8a; --muted: #4d6079; --good: #047857; --ok: #92400e; --low: #be123c; }
+[data-theme='mango'] { --accent: #b9400b; --muted: #6a5440; --good: #0b7a43; --ok: #92400e; --low: #b91c1c; }
