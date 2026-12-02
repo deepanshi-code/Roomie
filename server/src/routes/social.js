@@ -5,11 +5,16 @@ import { blockUser, emitMatchRemoved } from '../blocking.js';
 import { compatibility } from '../matching.js';
 import { onMatchEnded } from '../photoFiles.js';
 import { limits, TOO_MANY } from '../rateLimit.js';
+import { getListingByUser } from '../listings.js';
 import {
   getMatchBetween, getMatchForUser, getUserById, isBlockedEitherWay, publicUser,
 } from '../users.js';
 
 const router = Router();
+const listingSummary = (l) => l && ({
+  id: l.id, kind: l.kind, title: l.title, rent: l.rent, deposit: l.deposit, flatType: l.flatType, roomType: l.roomType,
+  availableFrom: l.availableFrom, status: l.status, photo: l.photos[0]?.url ?? null,
+});
 const MAX_MESSAGE = 2000;
 
 const messageDto = (m) => ({
@@ -56,6 +61,8 @@ router.get('/matches/:id', requireAuth, (req, res) => {
     match: { id: match.id, createdAt: match.created_at },
     user: publicUser(other, me.id),
     compatibility: compatibility(me, other),
+    // Their listing, so the chat can show what the conversation is about (room, rent, availability).
+    listing: listingSummary(getListingByUser(other.id)),
   });
 });
 

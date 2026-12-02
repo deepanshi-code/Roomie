@@ -1721,9 +1721,9 @@ html { scroll-behavior: smooth; }
 @media (max-width: 900px) {
   .pf { grid-template-columns: 1fr; }
   .pf-side { position: static; }
-  .pf-id { grid-template-columns: 132px 1fr; column-gap: 14px; align-items: center; }
-  .pf-id .pf-photo { grid-row: span 3; margin: 0; }
-  .pf-id > :not(.pf-photo):not(.pf-name):not(.pf-identity):not(.pf-place) { grid-column: 1 / -1; }
+  .pf-id { grid-template-columns: auto 1fr; column-gap: 14px; row-gap: 2px; align-items: center; }
+  .pf-id .pf-avatar { grid-row: span 3; margin: 0; }
+  .pf-id > :not(.pf-avatar):not(.pf-name):not(.pf-identity):not(.pf-place) { grid-column: 1 / -1; }
   .pf-name, .pf-identity, .pf-place { padding: 0; }
   .pf-nav { display: flex; overflow-x: auto; scrollbar-width: none; }
   .pf-nav a { flex-shrink: 0; }
@@ -1732,7 +1732,6 @@ html { scroll-behavior: smooth; }
 @media (max-width: 640px) {
   .pf-section { padding: 18px 16px; }
   .pf-basics, .pf-answers { grid-template-columns: 1fr; }
-  .pf-id { grid-template-columns: 104px 1fr; }
   .pf-name h1 { font-size: 1.25rem; }
 }
 .pf-photo:has(.pf-photo-empty) { aspect-ratio: 16 / 10; }

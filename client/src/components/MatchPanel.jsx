@@ -4,6 +4,7 @@ import { api } from '../api.js';
 import { CATEGORY_ICON } from '../vibes.js';
 import { formatDate, formatINR, genderLabel } from '../utils.js';
 import { useAuth } from '../context/AuthContext.jsx';
+import Avatar from './Avatar.jsx';
 import Icon from './Icon.jsx';
 import ScoreRing from './ScoreRing.jsx';
 import VerifiedBadge from './VerifiedBadge.jsx';
@@ -31,7 +32,7 @@ export function talkingPoints(compatibility) {
 }
 
 /** Right column of the chat: who they are, why you match, what to discuss, and next steps. */
-export default function MatchPanel({ id, user, compatibility, onPrompt, onClose, onReport }) {
+export default function MatchPanel({ id, user, compatibility, listing, onPrompt, onClose, onReport }) {
   const { meta } = useAuth();
   const [agreement, setAgreement] = useState(undefined);
   useEffect(() => {
@@ -54,20 +55,41 @@ export default function MatchPanel({ id, user, compatibility, onPrompt, onClose,
       {onClose && (
         <button type="button" className="icon-btn mp-close" onClick={onClose} aria-label="Close details"><Icon name="x" size={18} /></button>
       )}
-      <div className="mp-hero">
-        <ScoreRing score={compatibility.score} size={92} />
+      <div className="mp-person">
+        <Avatar name={user.name} photo={user.photos?.[0]?.url} size={48} />
         <div>
-          <h2>{user.name}{user.age ? `, ${user.age}` : ''}</h2>
+          <h2>{user.name.split(' ')[0]}{user.age ? `, ${user.age}` : ''} <VerifiedBadge verified={user.verified} compact /></h2>
           <p className="muted small">{[genderLabel(meta, user.gender), user.occupation].filter(Boolean).join(' · ') || 'No details added'}</p>
-          <VerifiedBadge verified={user.verified} compact />
+          <p className="muted small"><Icon name="pin" size={13} />{[user.area, user.city].filter(Boolean).join(', ') || '—'}</p>
         </div>
       </div>
 
-      <dl className="mp-facts">
-        <div><dt><Icon name="pin" size={15} />Area</dt><dd>{[user.area, user.city].filter(Boolean).join(', ') || '—'}</dd></div>
-        <div><dt><Icon name="wallet" size={15} />Budget</dt><dd>{formatINR(user.budgetMin)} – {formatINR(user.budgetMax)}</dd></div>
-        <div><dt><Icon name="calendar" size={15} />Move-in</dt><dd>{user.moveIn ? formatDate(user.moveIn) : 'Flexible'}</dd></div>
-      </dl>
+      {listing && (
+        <Link to={`/listings/${listing.id}`} className="mp-listing">
+          <span className="mp-listing-media">
+            {listing.photo ? <img src={listing.photo} alt="" /> : <Icon name={listing.kind === 'room' ? 'building' : 'search'} size={20} />}
+          </span>
+          <span className="mp-listing-text">
+            <small>{first}'s listing · {listing.kind === 'room' ? 'Room available' : 'Looking for a room'}</small>
+            <b>{listing.title}</b>
+            <span>
+              {listing.kind === 'room'
+                ? (listing.rent != null ? `${formatINR(listing.rent)} / month` : 'Rent not added')
+                : `Budget ${formatINR(user.budgetMin)}–${formatINR(user.budgetMax)}`}
+              {' · '}{listing.availableFrom ? formatDate(listing.availableFrom) : 'Flexible'}
+            </span>
+          </span>
+          <Icon name="chevron" size={16} />
+        </Link>
+      )}
+
+      <div className="mp-fit">
+        <ScoreRing score={compatibility.score} size={48} />
+        <div>
+          <b>{compatibility.score}% habit fit</b>
+          <Link to={`/users/${user.id}`} className="link small">Compare every answer</Link>
+        </div>
+      </div>
 
       {compatibility.strengths.length > 0 && (
         <section className="mp-section">
@@ -114,7 +136,6 @@ export default function MatchPanel({ id, user, compatibility, onPrompt, onClose,
         <Link to="/safety" className="ts-mp-link">More in the Safety Centre <Icon name="chevron" size={14} /></Link>
       </section>
 
-      <Link to={`/users/${user.id}`} className="mp-more">See full comparison <Icon name="chevron" size={16} /></Link>
       {onReport && (
         <button type="button" className="ts-quiet-link ts-mp-report" onClick={onReport}>
           <Icon name="flag" size={14} />Report a problem

@@ -137,7 +137,7 @@ export default function AccountActions() {
       <div className="pf-setting row-setting">
         <div>
           <b>Download my data</b>
-          <p className="muted small">A JSON file with your profile, photo list, likes, matches, the messages you sent, your reports and blocks.</p>
+          <p className="muted small">A JSON file with your profile, photo list, your listing, requests, saved listings, connections, the messages you sent, your reports and blocks.</p>
           {error && <p className="error-box" role="alert">{error}</p>}
         </div>
         <button type="button" className="btn btn-ghost btn-sm" onClick={download} disabled={exporting}>
@@ -148,7 +148,7 @@ export default function AccountActions() {
       <div className="pf-setting row-setting ts-danger-zone">
         <div>
           <b>Delete account</b>
-          <p className="muted small">Permanently removes your profile, photos, matches and chats. This can't be undone.</p>
+          <p className="muted small">Permanently removes your profile, photos, listing, requests, connections and chats. This can't be undone.</p>
         </div>
         <button type="button" className="btn btn-sm ts-btn-danger-ghost" onClick={() => setDeleting(true)}>Delete account</button>
       </div>

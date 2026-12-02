@@ -306,7 +306,7 @@ export default function Chat({ id, onSeen, onRemoved }) {
 
       <div className={`panel-slot${panel ? ' open' : ''}`}>
         {panel && <button type="button" className="panel-scrim" aria-label="Close details" onClick={() => setPanel(false)} />}
-        <MatchPanel id={id} user={info.user} compatibility={info.compatibility} onPrompt={fillPrompt} onClose={() => setPanel(false)} onReport={openReport} />
+        <MatchPanel id={id} user={info.user} compatibility={info.compatibility} listing={info.listing} onPrompt={fillPrompt} onClose={() => setPanel(false)} onReport={openReport} />
       </div>
       {reporting && (
         <ReportDialog user={info.user} matchId={id} onClose={() => closeReport(false)} onDone={reportDone} />

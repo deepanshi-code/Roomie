@@ -68,7 +68,7 @@ export default function PhotoManager() {
       </div>
       <input ref={input} type="file" accept="image/jpeg,image/png,image/webp" multiple hidden onChange={onPick} />
       <p className="muted small">
-        Up to {MAX} photos. A clear photo of your face first. Profiles with photos get far more replies. Photos are resized
+        Up to {MAX} photos. A clear, recent photo of your face first, so people know who they are talking to. Photos are resized
         and their location data is removed before upload.
       </p>
       {error && <p className="error-box">{error}</p>}

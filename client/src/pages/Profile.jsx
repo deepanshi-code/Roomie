@@ -6,7 +6,8 @@ import { THEMES, useTheme } from '../context/ThemeContext.jsx';
 import AccountActions from '../components/AccountActions.jsx';
 import Icon from '../components/Icon.jsx';
 import PhotoManager from '../components/PhotoManager.jsx';
-import { Basics, PfSection, PhotoFrame, identityLine } from '../components/ProfileParts.jsx';
+import Avatar from '../components/Avatar.jsx';
+import { Basics, PfSection, identityLine } from '../components/ProfileParts.jsx';
 import VerifiedBadge from '../components/VerifiedBadge.jsx';
 import VerifyEmail from '../components/VerifyEmail.jsx';
 import VibeList from '../components/VibeList.jsx';
@@ -51,7 +52,7 @@ function PrivacySection({ user, setUser, meta }) {
       <div className="pf-setting">
         <div>
           <b id="photo-vis-label">Who can see my photos</b>
-          <p className="muted small">People you've matched with can always see your photos. Others see your initials instead.</p>
+          <p className="muted small">People you are connected with can always see your photos. Others see your initials instead. (Photos of your listed room are separate and shown with your listing.)</p>
         </div>
         <div className="ts-radio-list" role="radiogroup" aria-labelledby="photo-vis-label">
           {options.map((o) => (
@@ -143,7 +144,7 @@ export default function Profile() {
     <div className="pf">
       <aside className="pf-side">
         <div className="card pf-id">
-          <PhotoFrame user={user} />
+          <div className="pf-avatar"><Avatar name={user.name} photo={user.photos?.[0]?.url} size={76} /></div>
           <div className="pf-name">
             <h1>{user.name}{user.age ? <span className="pf-age">, {user.age}</span> : null}</h1>
             <VerifiedBadge verified={user.verified} compact />
@@ -266,7 +267,7 @@ export default function Profile() {
           <div className="pf-setting row-setting">
             <div>
               <b>App tour</b>
-              <p className="muted small">Walk through Discover again, step by step.</p>
+              <p className="muted small">Walk through Browse again, step by step.</p>
             </div>
             <button type="button" className="btn btn-ghost btn-sm" onClick={() => navigate('/browse', { state: { tour: true } })}>Show tour</button>
           </div>
