@@ -7,7 +7,7 @@ import { onMatchEnded } from '../photoFiles.js';
 import { limits, TOO_MANY } from '../rateLimit.js';
 import { getListingByUser } from '../listings.js';
 import {
-  getMatchBetween, getMatchForUser, getUserById, isBlockedEitherWay, publicUser,
+  getMatchForUser, getUserById, publicUser,
 } from '../users.js';
 
 const router = Router();

@@ -2,7 +2,7 @@
   "name": "roomie",
   "version": "1.0.0",
   "private": true,
-  "description": "Find roommates you can actually live with — lifestyle-based matching, mutual likes, and real-time chat.",
+  "description": "Find a room, or a roommate, who lives like you: listings, requests, habit-fit scores and chat.",
   "workspaces": [
     "server",
     "client"
@@ -12,9 +12,17 @@
     "seed": "npm run seed -w server",
     "test": "npm test -w server",
     "build": "npm run build -w client",
-    "start": "npm start -w server"
+    "start": "npm start -w server",
+    "lint": "eslint ."
   },
   "devDependencies": {
-    "concurrently": "^9.1.0"
+    "@eslint/js": "^10.0.1",
+    "concurrently": "^9.1.0",
+    "eslint": "^10.16.0",
+    "eslint-plugin-react-hooks": "^7.1.1",
+    "globals": "^17.15.0"
+  },
+  "overrides": {
+    "ws": "^8.23.1"
   }
 }

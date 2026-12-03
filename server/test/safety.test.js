@@ -10,6 +10,7 @@ process.env.DB_PATH = ':memory:';
 process.env.UPLOAD_DIR = uploadDir;
 const { createServer } = await import('../src/app.js');
 const { db } = await import('../src/db.js');
+const { TERMS_VERSION } = await import('../src/policy.js');
 const { QUESTIONS } = await import('../src/questions.js');
 const { createLimiter, resetRateLimits } = await import('../src/rateLimit.js');
 
@@ -70,7 +71,7 @@ async function matchUp(x, y) {
 
 test('meta lists report reasons, photo visibility options and the terms version', async () => {
   const { data } = await call('/api/meta');
-  assert.equal(data.termsVersion, '2026-11-25');
+  assert.equal(data.termsVersion, TERMS_VERSION);
   assert.deepEqual(data.reportReasons.map((r) => r.id), ['fake_profile', 'scam', 'harassment', 'inappropriate', 'discrimination', 'underage', 'other']);
   assert.deepEqual(data.photoVisibilityOptions.map((o) => o.id), ['everyone', 'matches']);
 });
@@ -86,11 +87,35 @@ test('register requires acceptTerms === true and records the version', async () 
   }
   const ok = await call('/api/auth/register', { method: 'POST', body: { ...body, acceptTerms: true } });
   assert.equal(ok.status, 201);
-  assert.equal(ok.data.user.termsVersion, '2026-11-25');
+  assert.equal(ok.data.user.termsVersion, TERMS_VERSION);
   assert.ok(!Number.isNaN(Date.parse(ok.data.user.termsAcceptedAt)));
   assert.equal(ok.data.user.photoVisibility, 'everyone');
   const login = await call('/api/auth/login', { method: 'POST', body: { email: body.email, password: body.password } });
-  assert.equal(login.data.user.termsVersion, '2026-11-25');
+  assert.equal(login.data.user.termsVersion, TERMS_VERSION);
+});
+
+test('the server and client terms versions match', () => {
+  const site = fs.readFileSync(new URL('../../client/src/site.js', import.meta.url), 'utf8');
+  assert.match(site, new RegExp(`termsVersion: '${TERMS_VERSION}'`), 'bump SITE.termsVersion in client/src/site.js together with policy.js');
+});
+
+test('members who accepted an older version can accept the current one, and only the current one', async () => {
+  const reg = await call('/api/auth/register', { method: 'POST', body: { email: 'reaccept@test.dev', password: 'password1', name: 'R', acceptTerms: true } });
+  const { token } = reg.data;
+  const id = reg.data.user.id;
+  db.prepare("UPDATE users SET terms_version = '2000-01-01' WHERE id = ?").run(id);
+  assert.equal((await call('/api/me', { token })).data.user.termsVersion, '2000-01-01');
+
+  assert.equal((await call('/api/me/accept-terms', { method: 'POST', token })).status, 409, 'no version sent');
+  const stale = await call('/api/me/accept-terms', { method: 'POST', token, body: { version: '2000-01-01' } });
+  assert.equal(stale.status, 409);
+  assert.equal(stale.data.termsVersion, TERMS_VERSION);
+  assert.equal((await call('/api/me/accept-terms', { method: 'POST', body: { version: TERMS_VERSION } })).status, 401, 'needs login');
+
+  const ok = await call('/api/me/accept-terms', { method: 'POST', token, body: { version: TERMS_VERSION } });
+  assert.equal(ok.status, 200);
+  assert.equal(ok.data.user.termsVersion, TERMS_VERSION);
+  assert.ok(Date.now() - Date.parse(ok.data.user.termsAcceptedAt) < 60_000);
 });
 
 /* --------------------------------- reports --------------------------------- */

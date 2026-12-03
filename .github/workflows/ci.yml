@@ -1,0 +1,40 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  test-and-build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+
+      # node:sqlite and --env-file-if-exists need a recent Node; the project is developed on Node 24.
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Lint
+        run: npm run lint
+
+      - name: Server tests
+        run: npm test
+
+      - name: Build the client
+        run: npm run build
+
+      # Re-run the tests with the built client present: the server then also serves the app,
+      # its security headers include the hash of the inline theme script, and unknown paths
+      # fall back to index.html. Both setups must pass.
+      - name: Server tests with the built client
+        run: npm test

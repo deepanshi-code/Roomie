@@ -162,6 +162,7 @@ test('report evidence: last 50 messages copied before the block, kept after bloc
   const out = formatOpenReports();
   assert.match(out, /last 50 messages \(copied when reported\)/);
   assert.match(out, /reported: pay now \[2J please/);
+  // eslint-disable-next-line no-control-regex -- checks that no control characters reach the terminal
   assert.equal(/[\u0000-\u0008\u000b-\u001f\u007f-\u009f]/.test(out), false, 'no control characters printed');
 
   // The reported person deletes their account: the evidence stays with the report.
@@ -373,7 +374,7 @@ test('photos: a "matches only" user\'s files are renamed when a match ends (unma
 
   // Block (by the owner).
   const m2 = await person();
-  id = await matchUp(owner, m2);
+  await matchUp(owner, m2);
   before = filenames(owner.id);
   await call('/api/blocks', { method: 'POST', token: owner.token, body: { userId: m2.id } });
   assert.notDeepEqual(filenames(owner.id), before, 'block');

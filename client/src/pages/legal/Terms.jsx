@@ -36,7 +36,7 @@ const sections = [
     title: 'What Roomie is, and is not',
     body: (
       <>
-        <p>{SITE.name} is an introduction service. It helps people looking for a roommate find others with similar habits, budgets and plans, and lets them chat once they both show interest.</p>
+        <p>{SITE.name} is an introduction service. Members post a listing (a room they have, or what they are looking for), browse listings that fit their budget and preferences, and send a request with a short note. Chat opens only if the other person accepts.</p>
         <div className="lg-two">
           <div className="lg-mini">
             <p className="lg-mini-title">{SITE.name} is not</p>
@@ -56,10 +56,10 @@ const sections = [
           </div>
         </div>
         <p>
-          <strong>Roommate agreements.</strong> The roommate agreement in {SITE.name} is a shared understanding between you and your match about how you will live together.
+          <strong>Roommate agreements.</strong> The roommate agreement in {SITE.name} is a shared understanding between you and a connection about how you will live together.
           It is not a legal contract and does not replace a rental agreement with your landlord.
         </p>
-        <p>Compatibility scores are suggestions based on the answers people give. They are not a guarantee of how well you will get along.</p>
+        <p>Habit-fit scores are suggestions based on the answers people give. They are not a guarantee of how well you will get along.</p>
       </>
     ),
   },
@@ -73,11 +73,38 @@ const sections = [
           <li>Pretend to be someone else, or create fake or duplicate accounts.</li>
           <li>Harass, threaten, abuse or discriminate against anyone.</li>
           <li>Ask for money, deposits, OTPs, bank details or ID documents, or try to scam anyone.</li>
-          <li>Use {SITE.name} to advertise, as a broker, or for any commercial purpose.</li>
+          <li>Work as a broker, agent or landlord on {SITE.name}, charge any fee for an introduction, or use it for any other commercial purpose. Listing a room in a place you live in, or will share, is allowed.</li>
           <li>Post sexual, violent or illegal content.</li>
           <li>Collect other members' data, for example by scraping, or use automated tools to access {SITE.name}.</li>
           <li>Try to break, overload or get around the security of the service.</li>
         </ul>
+      </>
+    ),
+  },
+  {
+    id: 'listings',
+    title: 'Listings and requests',
+    body: (
+      <>
+        <p>Each member has one listing, about themselves.</p>
+        <ul>
+          <li>
+            <strong>Room available.</strong> Only for a room in a place you live in or will share. The rent, deposit, room details and photos must be true and
+            show that place. Pause or update the listing when the room is taken or anything changes.
+          </li>
+          <li><strong>Looking for a room.</strong> Describe what you want and your real budget.</li>
+          <li>
+            <strong>Requests.</strong> A request is an introduction with an optional note. Don't use requests or notes to advertise, ask for money or
+            personal documents, or pressure anyone. Anyone may decline without giving a reason; after a decline you can't send another request to that
+            person for 30 days. There is also a daily limit on requests.
+          </li>
+          <li>Saving and hiding listings is private: nobody is told.</li>
+        </ul>
+        <p>
+          The people running {SITE.name} may remove or pause listings that break these terms or the{' '}
+          <Link className="link" to="/guidelines">Community Guidelines</Link>, for example listings for rooms that don't exist, misleading rent or
+          photos, or listings posted by brokers.
+        </p>
       </>
     ),
   },
@@ -164,7 +191,8 @@ const sections = [
     body: (
       <p>
         We may update these terms as {SITE.name} changes. When we do, we will update this page, the "Last updated" date and the version number.
-        Your account records which version you accepted when you signed up. If you keep using {SITE.name} after a change, the new terms apply.
+        Your account records which version you accepted. After a change, you will be asked to review and accept the new version the next time you
+        use {SITE.name}.
         This is version {SITE.termsVersion}.
       </p>
     ),
@@ -200,7 +228,8 @@ export default function Terms() {
       templateNote
       summary={[
         'You must be 18 or older, use one account, and give true information.',
-        `${SITE.name} introduces possible roommates. It is not a broker or landlord, and it doesn't check flats or identities.`,
+        `${SITE.name} introduces possible roommates through listings and requests. It is not a broker or landlord, and it doesn't check flats or identities.`,
+        'List only a room in a place you live in or will share, with true rent, deposit and photos. No brokers and no introduction fees.',
         'Follow the Community Guidelines. The people running Roomie may warn, remove content, suspend or close accounts that break them.',
         'Your decisions about meeting people, flats and money are your own. Read the Safety Centre first.',
         'The in-app roommate agreement is a shared understanding, not a legal contract.',

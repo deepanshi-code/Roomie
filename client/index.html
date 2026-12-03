@@ -13,7 +13,7 @@
       (function () {
         var t = 'system';
         try { t = localStorage.getItem('roomie_theme') || 'system'; } catch (e) {}
-        if (t === 'system') t = window.matchMedia('(prefers-color-scheme: dark)').matches ? 'midnight' : 'sunset';
+        if (t !== 'home' && t !== 'evening') t = window.matchMedia('(prefers-color-scheme: dark)').matches ? 'evening' : 'home';
         document.documentElement.dataset.theme = t;
       })();
     </script>

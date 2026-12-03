@@ -360,3 +360,11 @@ h2 { font-size: 1.15rem; font-weight: 800; letter-spacing: -0.01em; }
 .mp-listing { grid-template-columns: 44px minmax(0, 1fr) auto; }
 .mp-listing-media { width: 44px; height: 44px; }
 .mp-listing-text small, .mp-listing-text > span { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+
+/* Updated-terms banner (shown until the member accepts the new version) */
+.terms-banner { display: flex; align-items: center; gap: 12px; margin: 12px auto 0; width: min(1180px, calc(100% - 32px)); padding: 12px 16px; border: 1px solid var(--border); border-left: 4px solid var(--accent); border-radius: 12px; background: var(--surface); color: var(--text); }
+.terms-banner > .icon { flex-shrink: 0; color: var(--accent); }
+.terms-banner p { margin: 0; flex: 1; font-size: 0.9rem; line-height: 1.45; }
+.terms-banner .btn { flex-shrink: 0; }
+.terms-banner-error { color: var(--danger, #b91c1c); font-weight: 600; }
+@media (max-width: 640px) { .terms-banner { flex-wrap: wrap; } .terms-banner .btn { width: 100%; } }

@@ -10,6 +10,7 @@ import { rotateIfMatchesOnly, rotatePhotoFiles } from '../photoFiles.js';
 import { limits, TOO_MANY } from '../rateLimit.js';
 import { getUserById, isProfileComplete } from '../users.js';
 import { validateProfileUpdate } from '../validation.js';
+import { TERMS_VERSION } from '../policy.js';
 
 const router = Router();
 
@@ -25,6 +26,16 @@ router.get('/', requireAuth, (req, res) => {
   const user = getUserById(req.userId);
   if (!user) return res.status(401).json({ error: 'Please log in again' });
   res.json({ user });
+});
+
+// Accept the current Terms and Privacy Policy after they change. The client sends the version it
+// showed, so an old open tab can't accept a newer version the person never saw.
+router.post('/accept-terms', requireAuth, (req, res) => {
+  if (req.body?.version !== TERMS_VERSION) {
+    return res.status(409).json({ error: 'The terms changed again. Reload the page to see the latest version.', termsVersion: TERMS_VERSION });
+  }
+  db.prepare('UPDATE users SET terms_version = ?, terms_accepted_at = ? WHERE id = ?').run(TERMS_VERSION, new Date().toISOString(), req.userId);
+  res.json({ user: getUserById(req.userId) });
 });
 
 router.put('/', requireAuth, (req, res) => {

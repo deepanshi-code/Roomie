@@ -88,7 +88,6 @@
 .ts-mp-report { margin-top: 4px; }
 
 /* ---------- Other person's profile ---------- */
-.ts-pf-report { justify-self: center; }
 
 /* ---------- Photos hidden until you match ---------- */
 .pf-photo-empty:has(.ts-photos-hidden) { align-content: center; gap: 14px; }
@@ -96,11 +95,7 @@
   margin: 0; display: inline-flex; align-items: center; gap: 6px; padding: 6px 12px; border-radius: 999px;
   background: var(--surface); color: var(--muted); font-size: 0.8rem; font-weight: 600; box-shadow: var(--shadow);
 }
-.ts-photos-chip {
-  position: absolute; top: 16px; left: 16px; z-index: 3; display: inline-flex; align-items: center; gap: 6px;
-  padding: 6px 12px; border-radius: 999px; background: rgba(15, 20, 18, 0.55); color: #fff;
-  font-size: 0.78rem; font-weight: 600; backdrop-filter: blur(6px);
-}
+
 .ts-ph-short { display: none; }
 @media (max-width: 900px) {
   /* The frame is a small square here: keep the avatar centred and put a short label along the bottom. */
@@ -179,7 +174,6 @@
 @media (max-width: 900px) {
   .ts-photos-hidden { white-space: normal; line-height: 1.2; border-radius: 8px; font-size: 0.62rem; padding: 3px 5px; text-align: center; }
 }
-.ts-photos-chip { max-width: calc(100% - 160px); line-height: 1.25; }
 
 /* ---------- Account actions during setup, deletion notice, report evidence note ---------- */
 .ts-setup-actions { display: flex; align-items: center; gap: 8px; }

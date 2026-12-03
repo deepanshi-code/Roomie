@@ -110,7 +110,15 @@ test('photos: upload, type check, limit, reorder, delete, ownership', async () =
   for (const p of ['/api/uploads/../../package.json', '/uploads/..%2f..%2fpackage.json', '/uploads/%2e%2e/%2e%2e/package.json']) {
     const r = await call(p);
     assert.notEqual(r.data.name, 'roomie-server', `traversal leaked package.json via ${p}`);
-    if (p.startsWith('/uploads/')) assert.equal(r.status, 404, `rejected upload path answered as missing: ${p}`);
+    if (p.startsWith('/uploads/')) {
+      // Either refused as a missing file, or (fetch normalises %2e%2e, so the request becomes
+      // /package.json) answered with the app page when client/dist exists. Never the file itself.
+      const raw = await fetch(base + p);
+      const text = await raw.text();
+      const isAppPage = raw.status === 200 && (raw.headers.get('content-type') ?? '').startsWith('text/html') && text.includes('id="root"');
+      assert.ok(raw.status === 404 || isAppPage, `upload path ${p} answered ${raw.status}`);
+      assert.ok(!text.includes('"roomie-server"'), `traversal leaked package.json via ${p}`);
+    }
   }
 });
 

@@ -3,7 +3,7 @@
  * Keep TERMS_VERSION in step with the client's SITE.termsVersion: it is stored on each user at
  * sign-up so we can later tell who accepted which version of the Terms.
  */
-export const TERMS_VERSION = '2026-11-25';
+export const TERMS_VERSION = '2026-12-02';
 
 export const REPORT_REASONS = [
   { id: 'fake_profile', label: 'Fake profile or pretending to be someone else' },
@@ -30,5 +30,6 @@ export const SUSPENDED_ERROR = 'This account has been suspended. Contact the peo
  * Control characters other than tab and newline. Rejected in report details and stripped by the
  * moderation CLI from anything a user typed, so text can't rewrite the moderator's terminal.
  */
+// eslint-disable-next-line no-control-regex -- matching control characters is the point of this pattern
 export const CONTROL_CHARS = /[\u0000-\u0008\u000b-\u001f\u007f-\u009f]/g;
 export const stripControl = (s) => String(s ?? '').replace(CONTROL_CHARS, '');

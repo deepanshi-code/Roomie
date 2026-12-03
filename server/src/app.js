@@ -23,10 +23,14 @@ import {
   AMENITIES, FLAT_TYPES, FURNISHING, HOUSEHOLDS, LISTING_KINDS, MAX_DESCRIPTION, MAX_LISTING_PHOTOS, MAX_REQUEST_NOTE,
 } from './listingOptions.js';
 import { attachSocket } from './socket.js';
+import { securityHeaders } from './security.js';
 
 export function createApp() {
   const app = express();
   if (TRUST_PROXY !== undefined) app.set('trust proxy', TRUST_PROXY);
+  app.disable('x-powered-by'); // don't advertise the framework
+  const dist = path.resolve(SERVER_ROOT, '../client/dist');
+  app.use(securityHeaders(path.join(dist, 'index.html')));
   app.use(cors({ origin: CLIENT_ORIGIN }));
   app.use(express.json({ limit: '100kb' }));
 
@@ -85,7 +89,6 @@ export function createApp() {
   }));
 
   // In production, serve the built React app from the same origin.
-  const dist = path.resolve(SERVER_ROOT, '../client/dist');
   if (fs.existsSync(dist)) {
     app.use(express.static(dist));
     app.get('*', (req, res) => res.sendFile(path.join(dist, 'index.html')));

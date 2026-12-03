@@ -53,7 +53,6 @@ export function getPhotos(userId) {
  */
 export function publicUser(user, viewerId) {
   if (!user) return null;
-  // eslint-disable-next-line no-unused-vars
   const {
     email, answers, verifiedEmail, showGender, photoVisibility, termsVersion, termsAcceptedAt, suspended, ...rest
   } = user;

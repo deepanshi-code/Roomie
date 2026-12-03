@@ -6,6 +6,7 @@ import { api } from '../api.js';
 import Avatar from './Avatar.jsx';
 import Icon from './Icon.jsx';
 import SiteFooter, { ShellFooterProvider } from './SiteFooter.jsx';
+import TermsBanner from './TermsBanner.jsx';
 
 const NAV = [
   { to: '/browse', label: 'Browse', icon: 'search' },
@@ -43,7 +44,7 @@ export default function Layout({ children }) {
   // Pending requests waiting for your answer (badge on Requests).
   const [pending, setPending] = useState(0);
   const loadPending = () => api('/requests').then((r) => setPending(r.pendingReceived)).catch(() => {});
-  useEffect(() => { loadPending(); }, [location.pathname]); // eslint-disable-line react-hooks/exhaustive-deps
+  useEffect(() => { loadPending(); }, [location.pathname]);
   useSocketEvent('request:new', (r) => {
     loadPending();
     if (location.pathname !== '/requests') setToast({ text: `New request from ${r.user.name.split(' ')[0]}`, to: '/requests', cta: 'Review' });
@@ -52,7 +53,7 @@ export default function Layout({ children }) {
   useEffect(() => {
     window.addEventListener('roomie:requests-changed', loadPending);
     return () => window.removeEventListener('roomie:requests-changed', loadPending);
-  }, []); // eslint-disable-line react-hooks/exhaustive-deps
+  }, []);
 
   return (
     <div className="app-shell">
@@ -75,6 +76,7 @@ export default function Layout({ children }) {
           <span className="avatar-ring"><Avatar name={user.name} photo={user.photos?.[0]?.url} size={34} /></span>
         </Link>
       </header>
+      <TermsBanner />
       <main className="main"><ShellFooterProvider value>{children}</ShellFooterProvider></main>
       {/* Chat fills the screen, so the footer is left out there. */}
       {!/^\/messages\//.test(location.pathname) && <SiteFooter shell className="ts-footer-app" />}
