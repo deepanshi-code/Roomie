@@ -23,13 +23,15 @@ npm run dev        # API on http://localhost:4100, app on http://localhost:5180
 
 Open http://localhost:5180 and log in with the local demo account:
 **`demo@roomie.test` / `demo1234`** (every seeded user has the same test password).
-A few seeded users have already liked the demo user, so liking them back gives an instant match.
+Several seeded people have already sent the demo user a request (see **Requests**), and a few are already
+connected, with chats. A roommate agreement draft is generated the first time either person opens it.
 
 Other commands:
 
 | Command | What it does |
 |---|---|
-| `npm test` | Matching-engine unit tests + API integration test (in-memory DB) |
+| `npm test` | All server tests: unit + API integration (in-memory database, see [Testing](#testing)) |
+| `npm run lint` | ESLint over server, client and scripts (see [Code quality](#code-quality-lint-and-ci)) |
 | `npm run build` | Builds the React app to `client/dist` |
 | `npm start` | Runs the API; it also serves `client/dist` if built (single-origin production mode) |
 
@@ -112,9 +114,11 @@ are about **trust**.
   and not reviewed by a lawyer**. Fill in `client/src/site.js` (operator, support email, grievance officer)
   and get them reviewed before a public launch. The terms version lives in both `client/src/site.js` and
   `server/src/policy.js`; keep them in step.
-- **Sign-up consent:** registering requires confirming 18+ and accepting the Terms and Privacy Policy
-  (stored as `terms_version` and `terms_accepted_at`).
-- **Report and block:** from a chat, a profile or the match panel. A report filed from a chat keeps a copy
+- **Consent:** registering requires confirming 18+ and accepting the Terms and Privacy Policy (stored as
+  `terms_version` and `terms_accepted_at`). When the version changes, existing members see a banner until
+  they accept the new one (`POST /api/me/accept-terms`; it must name the current version, so an old open tab
+  can't accept terms it never showed). A test checks that the client and server versions match.
+- **Report and block:** from a chat, a profile or the chat's side panel. A report filed from a chat keeps a copy
   of the last 50 messages, so blocking doesn't destroy the evidence.
 - **Moderation queue (CLI only):** run `npm run reports -w server` to list open reports. Add
   `-- --close <reportId>`, `-- --suspend <userId>` or `-- --unsuspend <userId>` to act on one. Suspended
@@ -122,7 +126,7 @@ are about **trust**.
   notified automatically when a report arrives.
 - **Privacy controls:**
   - **Personal photos only for connections:** photo files get new random names when this is switched on and when a
-    match ends.
+    connection ends.
   - **Gender:** can be hidden from your profile.
   - **Your own data:** download it as JSON, or delete your account (password + typing DELETE). Both are
     available during setup too.
@@ -133,10 +137,95 @@ are about **trust**.
   messages.
 - **Rate limits (in memory, per process):**
   - failed logins: per IP, per IP + email, and per email;
-  - sign-ups, messages and reports;
+  - sign-ups, messages, reports and connection requests (25 per day);
   - wrong passwords on account deletion.
 
   Behind a reverse proxy, set `TRUST_PROXY` (see `server/.env.example`) so limits use the real client IP.
+
+---
+
+## Security
+
+What is in place, and why. Most of it is covered by the tests listed under [Testing](#testing).
+
+- **Passwords:** bcrypt (cost 10), 8–128 characters. Login gives the same error for a wrong email or
+  password, so it can't be used to find out who has an account.
+- **Sessions:** a JWT signed with `JWT_SECRET`, valid for 7 days. The server refuses to start in production
+  without its own secret. Suspended or deleted accounts are rejected on every request and on the socket.
+- **Brute force:** the rate limits listed under Trust and safety.
+- **Browser security headers** on every response (`server/src/security.js`):
+
+  | Header | What it prevents |
+  |---|---|
+  | `Content-Security-Policy` | Scripts only from this site. The one inline script (the theme setter in `client/index.html`) is allowed by its SHA-256 hash, computed from the built `index.html` at start-up, so injected `<script>` tags don't run. No plugins (`object-src 'none'`), no foreign form targets. |
+  | `frame-ancestors 'none'` + `X-Frame-Options: DENY` | Other sites framing Roomie to trick people into clicking (clickjacking). |
+  | `Referrer-Policy: strict-origin-when-cross-origin` | Links to other sites revealing which listing or chat you were on. |
+  | `Permissions-Policy` | Camera, microphone, location and payment APIs, which the app never needs. |
+  | `X-Content-Type-Options: nosniff` | Browsers treating an uploaded file as a different type (e.g. HTML). |
+  | `Strict-Transport-Security` (production only) | Downgrades to plain HTTP. Not sent on localhost. |
+
+  Styles still allow `'unsafe-inline'`. It is a looser setting kept as a safety margin and hasn't been
+  tested without it; removing it is a possible next step (injected CSS is much less dangerous than
+  injected script). In development the page comes from Vite, so these headers apply to the API only; they
+  cover the page itself when the server serves the built app (`npm run build` + `npm start`). The
+  `X-Powered-By` header is switched off.
+- **Uploads:** the image type is read from the file's first bytes, not its name or the browser's claim;
+  size and count are capped; files get random names and are served with `nosniff`.
+- **Input:** JSON bodies are limited to 100 kB; profile, listing, request and report fields are validated
+  on the server; control characters are rejected or stripped where text reaches the moderator's terminal.
+  The client never inserts raw HTML.
+- **Dependencies:** `npm audit` reports 0 known vulnerabilities (checked 2 December 2026). `package.json`
+  forces `ws` ≥ 8.23.1 through `overrides`, because `socket.io-client` pins an older `ws` affected by a
+  denial-of-service advisory (GHSA-37g9-w4hg-h9qr). Run `npm audit` again before each release.
+
+Not done yet (see Known limitations): the token lives in `localStorage` rather than an httpOnly cookie,
+rate limits are per process, and there is no password reset or login-email verification.
+
+---
+
+## Testing
+
+```bash
+npm test                                            # all server tests (Node's built-in test runner)
+node --test server/test/listings.test.js            # one file
+node --test --test-name-pattern="requests" server/test/listings.test.js   # matching test names
+```
+
+64 tests in `server/test/`. `matching` and `agreement` are pure unit tests. The other files start the
+real Express app and Socket.IO on a random port with an in-memory database (`DB_PATH=:memory:`), and a
+temporary upload folder where photos are involved, so they never touch your data and need no running
+server.
+
+| File | Covers |
+|---|---|
+| `matching.test.js` | Compatibility engine: scoring, importance, dealbreakers, hard filters, whose weights apply |
+| `agreement.test.js` | Agreement generator: stricter preference wins, quiet hours, pets, clause status |
+| `api.test.js` | Register → setup → browse → request → accept → chat; agreement versions; profile validation; hidden gender |
+| `listings.test.js` | Listings (rent rule, pause), requests (accept/decline/withdraw, 30-day wait, refusals, suspensions, 25-per-day limit), save/hide |
+| `safety.test.js` | Terms consent and re-acceptance, reports, photo privacy, data export, account deletion, rate limits |
+| `safety2.test.js` | Profile visibility, report evidence, suspension, login limits, photo link rotation, socket events |
+| `trust.test.js` | Upload type checks, photo management, college/work email verification |
+| `public.test.js` | The logged-out preview shows limited fields and hides small cities |
+| `security.test.js` | Security headers on API, upload and missing-file responses; the CSP script hash |
+
+**Not covered by automated tests:** the React client (no component or browser tests yet). Changes to the
+UI were checked by hand and with screenshot scripts that are not part of this repository.
+
+---
+
+## Code quality: lint and CI
+
+- **ESLint 10** (`eslint.config.mjs`, flat config): the recommended rules plus `eqeqeq`, `prefer-const`
+  and `no-var`; Node globals for the server and scripts, browser globals and the React Hooks rules
+  (`rules-of-hooks`, `exhaustive-deps`) for the client. `npm run lint` must report nothing.
+  Rule exceptions are written inline with a reason (e.g. the control-character patterns in `policy.js`).
+  `eslint-plugin-react` isn't used because it doesn't support ESLint 10 yet; ESLint 10 tracks JSX usage
+  itself, so components used only in JSX aren't reported as unused.
+- **GitHub Actions** (`.github/workflows/ci.yml`) runs on every push to `main` and on pull requests, with
+  Node 24: `npm ci` → lint → tests → build → tests again with the built client (the server then serves
+  the app and its CSP includes the script hash, so both setups are tested). A failing step marks the
+  commit with a red cross on GitHub.
+- There is no formatter (Prettier) yet; keep the existing style (2 spaces, single quotes, semicolons).
 
 ---
 
@@ -165,11 +254,11 @@ yet checked that a high score predicts a good living arrangement. To validate:
 - **Small study:** get 15–20 *existing* roommate pairs to fill in the questionnaire separately. Compare
   their scores with their own rating of how well living together works (1–5). If the correlation is
   weak, the questions or weights are wrong.
-- **In-product metrics:** match → first message rate, match → "we moved in" rate, and whether people are
+- **In-product metrics:** request → accepted rate, connection → first reply rate, connection → "we moved in" rate, and whether people are
   **still living together after 3 months**. That last one is the real outcome; it needs a follow-up
   prompt in the app.
 - **Baselines** to compare against: random ordering, and ranking by budget only. If the compatibility
-  ranking doesn't beat these on match-to-chat rate, it isn't adding value.
+  ranking doesn't beat these on request-accepted rate, it isn't adding value.
 
 ---
 
@@ -258,9 +347,13 @@ server/
                      photos, verify, reports, public (landing preview)
     listings.js      listing shape, default listing on setup, relationship between two people
     socket.js        Socket.IO auth + per-user rooms + typing relay
+    security.js      browser security headers (CSP with the inline-script hash)
+    rateLimit.js     in-memory rate limiters
     db.js            SQLite schema
     seed.js          demo data (5 lifestyle archetypes with random variation)
-  test/              node:test unit + integration tests
+  test/              node:test unit + integration tests (see Testing)
+.github/workflows/   CI: lint, tests, build
+eslint.config.mjs    lint rules
 client/
   src/
     pages/           Landing, Welcome, Onboarding, Browse, ListingPage, MyListing, Requests, Matches (Messages
@@ -299,9 +392,9 @@ candidate lists.
 1. **Agreement check-ins.** A monthly prompt asking "Is the agreement still working?", with an option
    to reopen specific rules. This also produces outcome data for validating the matching.
 2. **Reviews from past roommates**, a stronger trust signal than an email domain.
-3. **Listings**: photos and details for people who already have a place (`housing = have_room`).
-4. **3-month check-in** prompt, which gives you the outcome data to validate the matching.
+3. **Client tests**: component tests (e.g. Vitest + Testing Library) for the request and chat flows, and
+   one browser test of the full request → accept → chat path in CI.
 
-**Business model (still open):** freemium (boosts, see who liked you), verified badges, paid listings
+**Business model (still open):** freemium (e.g. featured listings), verified badges, paid listings
 for PG/flat owners, or partnerships with colleges for student housing. Decide this based on who gets
 the most value. Usually that's whoever has a room to fill.

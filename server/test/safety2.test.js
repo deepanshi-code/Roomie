@@ -107,7 +107,7 @@ test('profile comparison: weights are the viewer\'s own, the other side\'s dealb
 
 /* ------------------------ D2: who can open a profile ----------------------- */
 
-test('GET /users/:id: only for onboarded viewers who could see the person in Discover, or matches', async () => {
+test('GET /users/:id: only for onboarded viewers who could see the person in Browse, or connections', async () => {
   const target = await person();
   const ok = await person();
   const setup = await person({}, { onboard: false });

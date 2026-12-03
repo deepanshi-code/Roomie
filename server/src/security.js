@@ -8,8 +8,8 @@ import { IS_PROD } from './config.js';
  * - Content-Security-Policy: the page may only run scripts that come from this site, plus the small
  *   inline theme script in index.html, allowed by its SHA-256 hash (so no 'unsafe-inline' scripts).
  *   If an attacker ever got text rendered as HTML, injected <script> tags would not run. Styles
- *   allow 'unsafe-inline' because React's style={...} props and Vite's CSS injection in dev need it;
- *   injected CSS is much less dangerous than injected script. Fonts come from Google Fonts.
+ *   still allow 'unsafe-inline' as a safety margin (not yet tested without it); injected CSS is much
+ *   less dangerous than injected script. Fonts come from Google Fonts.
  * - frame-ancestors 'none' + X-Frame-Options: other sites can't embed Roomie in a frame
  *   (stops clickjacking, e.g. tricking someone into pressing "Accept" or "Delete account").
  * - Referrer-Policy: links to other sites don't leak which listing or chat you were on.

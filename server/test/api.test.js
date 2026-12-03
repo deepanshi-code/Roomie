@@ -30,7 +30,7 @@ const profile = {
   housing: 'either', genderPref: 'any', interests: ['Music'], answers: fullAnswers(),
 };
 
-test('register → onboard → discover → mutual like → chat', async () => {
+test('register → onboard → browse → request → accept → chat', async () => {
   const a = await call('/auth/register', { method: 'POST', body: { email: 'a@test.dev', password: 'password1', name: 'A', acceptTerms: true } });
   const b = await call('/auth/register', { method: 'POST', body: { email: 'b@test.dev', password: 'password1', name: 'B', acceptTerms: true } });
   assert.equal(a.status, 201);
