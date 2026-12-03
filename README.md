@@ -215,7 +215,7 @@ server.
 
 ### Client
 
-22 tests in `client/test/`, with **Vitest** and **Testing Library** in a simulated browser (jsdom). They
+55 tests in `client/test/`, with **Vitest** and **Testing Library** in a simulated browser (jsdom). They
 render the real pages inside the app's real `AuthProvider`, `SocketProvider` and router, and replace only
 the edges:
 
@@ -230,17 +230,26 @@ the edges:
 | File | Covers |
 |---|---|
 | `requests.test.jsx` | Requests page: list, accept (API call, badge refresh, opens the chat), decline (asks first), errors, withdraw, live new requests, empty state. Listing page: send a request with a note, length limit, refusal keeps the note, withdraw, connected state |
+| `browse.test.jsx` | Browse: cards (price, person, fit, relationship), tabs and filters sent to the API and kept in the URL, clearing filters keeps the tab, save/unsave (instant, then confirmed; a failure explains itself), Saved tab, empty states, your paused listing |
+| `onboarding.test.jsx` | First-time setup: basics checked in order (age, gender, city, budget range, housing), locked later steps, lifestyle questions (what's still unanswered, importance, dealbreaker), 10-interest limit, the full profile sent once with numbers and all answers, save errors. Editing: every step open, Save from any step, jumping to the step with a problem, Cancel |
+| `agreement.test.jsx` | Agreement: rules grouped by topic and numbered in reading order, "Before you agree" list, "Why this rule", agreeing with the version you read, editing (discard or save as a new version), empty rules blocked, adding and removing rules, the other person saving first, live updates (theirs loaded, yours never overwritten, other chats ignored), rebuild asks first |
 | `chat.test.jsx` | Messages: yours vs theirs, Enter sends / Shift+Enter new line, blank messages, failed send keeps the text, live messages (once, right chat only), typing in both directions (throttled), scam warning only under their messages, remove connection (asks first), the other person ending it, a missing chat |
 
-**Do the tests catch real bugs?** They were checked by breaking the code on purpose, 15 different ways
+**Do the tests catch real bugs?** They were checked by breaking the code on purpose, 35 different ways
 (for example: Shift+Enter sending, duplicate live messages shown twice, declining without asking, a
-request sent without its note, a wrong API URL). Every one made at least one test fail.
+request sent without its note, a 17-year-old allowed through setup, an agreement saved without its version,
+live updates overwriting unsaved edits). Every one now makes at least one test fail. Two were missed at
+first (clearing filters resetting the tab; agreement updates for another chat), and tests were added for
+them. Writing the Browse tests also found a real bug: when saving a listing failed, the error message was
+cleared straight away by the reload, so the bookmark flipped back with no explanation. It is fixed.
 
 To refresh the fixtures after an API change: reseed, start the dev server, log in as the demo account,
 and save the new responses over the files in `client/test/fixtures/` (they contain only seeded test data).
 
-**Not covered yet:** other pages (Browse, onboarding, profile, agreement), and a real-browser test of
-the whole request → accept → chat path against a running server.
+**Not covered yet:** Profile, My listing, the listing page beyond its request panel, the landing page,
+photo upload, and the first-visit tour (it positions itself from real page layout, which jsdom doesn't
+have). Also missing: a real-browser test of the whole request → accept → chat path against a running
+server.
 
 ---
 
@@ -391,7 +400,7 @@ client/
                      inbox), Chat, Agreement, Profile, UserProfile, legal/*
     components/      ListingCard, Breakdown, ScoreRing, Layout, Avatar, ReportDialog, PromptEditor, …
     context/         AuthContext (user + questionnaire metadata), SocketContext
-  test/              Vitest + Testing Library: request and chat flows, fake API and socket, fixtures
+  test/              Vitest + Testing Library: browse, setup, requests, chat, agreement; fake API and socket
 ```
 
 **Design decisions:**
@@ -424,8 +433,8 @@ candidate lists.
 1. **Agreement check-ins.** A monthly prompt asking "Is the agreement still working?", with an option
    to reopen specific rules. This also produces outcome data for validating the matching.
 2. **Reviews from past roommates**, a stronger trust signal than an email domain.
-3. **More client tests**: Browse, onboarding and the agreement page, plus one real-browser test (e.g.
-   Playwright) of the full request → accept → chat path in CI.
+3. **More client tests**: Profile and My listing, plus one real-browser test (e.g. Playwright) of the
+   full request → accept → chat path in CI.
 
 **Business model (still open):** freemium (e.g. featured listings), verified badges, paid listings
 for PG/flat owners, or partnerships with colleges for student housing. Decide this based on who gets

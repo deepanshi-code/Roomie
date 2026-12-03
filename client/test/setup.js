@@ -7,8 +7,11 @@ import { unexpectedRequests } from './helpers.jsx';
 // The real SocketProvider calls io(); tests get a fake socket they can push server events into.
 vi.mock('socket.io-client', () => ({ io: () => fakeSocket() }));
 
-// jsdom doesn't implement scrolling; the chat scrolls to the newest message.
+// jsdom doesn't implement scrolling or printing; pages call these (chat, setup steps, agreement).
 if (!Element.prototype.scrollTo) Element.prototype.scrollTo = () => {};
+if (!Element.prototype.scrollIntoView) Element.prototype.scrollIntoView = () => {};
+window.scrollTo = () => {};
+window.print = () => {};
 
 beforeEach(() => {
   resetFakeSocket();

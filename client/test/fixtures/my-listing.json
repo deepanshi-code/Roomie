@@ -1,0 +1,22 @@
+{
+  "listing": {
+    "id": 1,
+    "userId": 1,
+    "kind": "seeking",
+    "title": "Looking for a room near Clement Town",
+    "description": "Second-year B.Tech student, at college most of the day. Looking for a private room in a calm, tidy flat from next month. Happy to split chores on a rota and settle bills monthly.",
+    "rent": null,
+    "deposit": null,
+    "flatType": null,
+    "furnishing": null,
+    "household": "female",
+    "flatmates": null,
+    "roomType": "private",
+    "availableFrom": "2026-12-14",
+    "amenities": [],
+    "status": "active",
+    "createdAt": "2026-12-03T15:53:32.879Z",
+    "updatedAt": "2026-12-03T15:53:32.879Z",
+    "photos": []
+  }
+}

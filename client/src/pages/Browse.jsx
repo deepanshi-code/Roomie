@@ -93,8 +93,9 @@ export default function Browse() {
       await api(`/listings/${item.listing.id}/save`, { method: saved ? 'POST' : 'DELETE' });
       if (tab === 'saved' && !saved) setData((d) => ({ ...d, results: d.results.filter((r) => r.listing.id !== item.listing.id) }));
     } catch (err) {
+      // Reload first (it clears old errors), then show why the bookmark went back.
+      await load();
       setError(err.message);
-      load();
     }
   }
 

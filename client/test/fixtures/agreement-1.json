@@ -1,0 +1,333 @@
+{
+  "agreement": {
+    "matchId": 1,
+    "clauses": [
+      {
+        "id": "quiet-hours",
+        "topic": "Schedule",
+        "title": "Quiet hours",
+        "text": "Quiet hours are 11:00 pm – 8:00 am: no loud music, speakerphone calls or guests in shared spaces. Use headphones or a low volume for music and calls in shared spaces.",
+        "rationale": "Quiet hours start at the earlier bedtime and end at the later wake-up time, so both people can sleep. The stricter noise preference is used.",
+        "status": "compromise",
+        "basis": [
+          {
+            "question": "Bedtime",
+            "answers": [
+              {
+                "userId": 1,
+                "answer": "10 pm – midnight"
+              },
+              {
+                "userId": 4,
+                "answer": "10 pm – midnight"
+              }
+            ]
+          },
+          {
+            "question": "Wake-up time",
+            "answers": [
+              {
+                "userId": 1,
+                "answer": "6 – 8 am"
+              },
+              {
+                "userId": 4,
+                "answer": "Before 6 am"
+              }
+            ]
+          },
+          {
+            "question": "Noise at home",
+            "answers": [
+              {
+                "userId": 1,
+                "answer": "Music, calls and TV are normal"
+              },
+              {
+                "userId": 4,
+                "answer": "Quiet, with headphones / soft calls"
+              }
+            ]
+          }
+        ],
+        "edited": false
+      },
+      {
+        "id": "dishes",
+        "topic": "Cleanliness",
+        "title": "Dishes",
+        "text": "Dishes are washed by the end of the same day.",
+        "rationale": "Halfway between your two answers.",
+        "status": "aligned",
+        "basis": [
+          {
+            "question": "Dirty dishes",
+            "answers": [
+              {
+                "userId": 1,
+                "answer": "Wash them by night"
+              },
+              {
+                "userId": 4,
+                "answer": "Wash them by night"
+              }
+            ]
+          }
+        ],
+        "edited": false
+      },
+      {
+        "id": "shared-spaces",
+        "topic": "Cleanliness",
+        "title": "Shared spaces & chores",
+        "text": "Shared spaces are kept spotless. Personal items are put away the same day. Chores (sweeping, bathroom, trash, kitchen) follow a written weekly rota that rotates.",
+        "rationale": "Tidiness is set halfway between your answers. The more structured chore system is used, because without structure one person usually ends up doing more.",
+        "status": "compromise",
+        "basis": [
+          {
+            "question": "Shared spaces",
+            "answers": [
+              {
+                "userId": 1,
+                "answer": "Mostly tidy"
+              },
+              {
+                "userId": 4,
+                "answer": "Spotless"
+              }
+            ]
+          },
+          {
+            "question": "Chores",
+            "answers": [
+              {
+                "userId": 1,
+                "answer": "Take turns loosely"
+              },
+              {
+                "userId": 4,
+                "answer": "Fixed rota, written down"
+              }
+            ]
+          }
+        ],
+        "edited": false
+      },
+      {
+        "id": "guests",
+        "topic": "Social life",
+        "title": "Guests",
+        "text": "Day guests a few times a month, with a heads-up the day before. Overnight guests occasionally (at most 2 nights a week), with 24 hours' notice and the other person's OK.",
+        "rationale": "Day guests are set halfway between your answers. Overnight guests use the stricter preference, because both people should be comfortable with who sleeps in the home.",
+        "status": "compromise",
+        "basis": [
+          {
+            "question": "Guests",
+            "answers": [
+              {
+                "userId": 1,
+                "answer": "A few times a month"
+              },
+              {
+                "userId": 4,
+                "answer": "A few times a month"
+              }
+            ]
+          },
+          {
+            "question": "Overnight guests",
+            "answers": [
+              {
+                "userId": 1,
+                "answer": "Occasionally, with notice"
+              },
+              {
+                "userId": 4,
+                "answer": "Often"
+              }
+            ]
+          }
+        ],
+        "edited": false
+      },
+      {
+        "id": "smoking",
+        "topic": "Habits",
+        "title": "Smoking",
+        "text": "No smoking anywhere in the flat, including balconies and near windows.",
+        "rationale": "The stricter preference is used, because it affects both people at home. You can relax it together later.",
+        "status": "discuss",
+        "basis": [
+          {
+            "question": "Smoking",
+            "answers": [
+              {
+                "userId": 1,
+                "answer": "I don't smoke and want no smoke around"
+              },
+              {
+                "userId": 4,
+                "answer": "I smoke, but only outside"
+              }
+            ]
+          }
+        ],
+        "edited": false
+      },
+      {
+        "id": "alcohol",
+        "topic": "Habits",
+        "title": "Alcohol",
+        "text": "Alcohol is OK in moderation. Clean up afterwards, and drinking get-togethers follow the guest rules.",
+        "rationale": "The stricter preference is used, because it affects both people at home. You can relax it together later.",
+        "status": "aligned",
+        "basis": [
+          {
+            "question": "Alcohol",
+            "answers": [
+              {
+                "userId": 1,
+                "answer": "Don't drink, don't mind others"
+              },
+              {
+                "userId": 4,
+                "answer": "Don't drink, don't mind others"
+              }
+            ]
+          }
+        ],
+        "edited": false
+      },
+      {
+        "id": "kitchen",
+        "topic": "Habits",
+        "title": "Kitchen & food",
+        "text": "There are no food restrictions in the kitchen. Label personal food in the fridge, and throw out anything expired every week.",
+        "rationale": "The stricter preference is used, because it affects both people at home. You can relax it together later.",
+        "status": "aligned",
+        "basis": [
+          {
+            "question": "Food in the kitchen",
+            "answers": [
+              {
+                "userId": 1,
+                "answer": "I eat non-veg sometimes"
+              },
+              {
+                "userId": 4,
+                "answer": "I eat non-veg sometimes"
+              }
+            ]
+          },
+          {
+            "question": "Cooking",
+            "answers": [
+              {
+                "userId": 1,
+                "answer": "Never — order in / mess"
+              },
+              {
+                "userId": 4,
+                "answer": "Never — order in / mess"
+              }
+            ]
+          }
+        ],
+        "edited": false
+      },
+      {
+        "id": "pets",
+        "topic": "Home",
+        "title": "Pets",
+        "text": "Pets are allowed. The owner handles feeding, cleaning, vet visits and any damage.",
+        "rationale": "The stricter preference is used, because it affects both people at home. You can relax it together later.",
+        "status": "aligned",
+        "basis": [
+          {
+            "question": "Pets",
+            "answers": [
+              {
+                "userId": 1,
+                "answer": "Fine with pets"
+              },
+              {
+                "userId": 4,
+                "answer": "Fine with pets"
+              }
+            ]
+          }
+        ],
+        "edited": false
+      },
+      {
+        "id": "bills",
+        "topic": "Money",
+        "title": "Shared expenses",
+        "text": "Shared expenses are split equally and settled in the first week of each month.",
+        "rationale": "The more detailed tracking method is used. Money disagreements are easier to avoid than to fix.",
+        "status": "aligned",
+        "basis": [
+          {
+            "question": "Splitting expenses",
+            "answers": [
+              {
+                "userId": 1,
+                "answer": "Split roughly, settle monthly"
+              },
+              {
+                "userId": 4,
+                "answer": "Split roughly, settle monthly"
+              }
+            ]
+          }
+        ],
+        "edited": false
+      },
+      {
+        "id": "rent",
+        "topic": "Money",
+        "title": "Rent & deposit",
+        "text": "Rent is ₹_____ per month, split _____. Each person pays their share by the ___ of the month. Security deposit: ₹_____ each.",
+        "rationale": "Fill in the blanks together. Keep your formal rental agreement for the legal details.",
+        "status": "standard",
+        "basis": [],
+        "edited": false
+      },
+      {
+        "id": "privacy",
+        "topic": "Home",
+        "title": "Privacy & borrowing",
+        "text": "Knock before entering each other's rooms. Ask before borrowing anything, and return or replace it quickly.",
+        "rationale": "A standard rule that most roommate agreements include.",
+        "status": "standard",
+        "basis": [],
+        "edited": false
+      },
+      {
+        "id": "communication",
+        "topic": "Home",
+        "title": "Raising problems",
+        "text": "Bring up problems within a few days, face to face and calmly, not over text. Have a 10-minute check-in once a month to update this agreement.",
+        "rationale": "Small problems left unsaid turn into big ones.",
+        "status": "standard",
+        "basis": [],
+        "edited": false
+      },
+      {
+        "id": "moving-out",
+        "topic": "Home",
+        "title": "Moving out",
+        "text": "Give at least 30 days' notice before moving out, and help find a replacement if the lease needs one.",
+        "rationale": "A standard rule that most roommate agreements include.",
+        "status": "standard",
+        "basis": [],
+        "edited": false
+      }
+    ],
+    "version": 1,
+    "updatedBy": null,
+    "updatedAt": "2026-12-03T15:53:48.694Z",
+    "agreedByMe": null,
+    "agreedByThem": null
+  }
+}
