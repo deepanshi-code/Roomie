@@ -1,0 +1,25 @@
+{
+  "messages": [
+    {
+      "id": 1,
+      "matchId": 1,
+      "senderId": 4,
+      "body": "Hey! Thanks for the request. Looks like we both want a tidy place. Are you still looking near Clement Town?",
+      "createdAt": "2026-12-03T06:57:04.291Z"
+    },
+    {
+      "id": 2,
+      "matchId": 1,
+      "senderId": 1,
+      "body": "Hi Ishita! Yes — ideally a 2BHK from next month. What budget are you thinking?",
+      "createdAt": "2026-12-03T06:57:04.291Z"
+    },
+    {
+      "id": 3,
+      "matchId": 1,
+      "senderId": 4,
+      "body": "Around 8–9k each. Want to meet at a café this weekend and then check a couple of flats?",
+      "createdAt": "2026-12-03T06:57:04.291Z"
+    }
+  ]
+}

@@ -1,0 +1,175 @@
+{
+  "matches": [
+    {
+      "id": 1,
+      "createdAt": "2026-12-03T06:57:04.291Z",
+      "user": {
+        "id": 4,
+        "name": "Ishita Bisht",
+        "age": 22,
+        "gender": "female",
+        "city": "Dehradun",
+        "area": "Sahastradhara Road",
+        "budgetMin": 6000,
+        "budgetMax": 11000,
+        "moveIn": "2027-01-10",
+        "housing": "either",
+        "genderPref": "any",
+        "occupation": "MBA student",
+        "bio": "Pretty balanced — friendly but value my space. Weekends for treks.",
+        "interests": [
+          "Fitness",
+          "Startups",
+          "Travel",
+          "Cricket",
+          "Podcasts"
+        ],
+        "hometown": "Jaipur",
+        "languages": [
+          "Hindi",
+          "English"
+        ],
+        "workStyle": "student",
+        "roomType": "either",
+        "stayLength": "long",
+        "prompts": [
+          {
+            "id": "house_rule",
+            "answer": "Whoever finishes the milk buys the next one."
+          },
+          {
+            "id": "ideal_sunday",
+            "answer": "A short trek, laundry, and a quiet evening in."
+          }
+        ],
+        "onboarded": true,
+        "createdAt": "2026-12-03T06:57:04.291Z",
+        "photos": [],
+        "verified": {
+          "type": "student",
+          "org": "university.example",
+          "at": "2026-12-03T06:57:04.291Z"
+        },
+        "photosHidden": false
+      },
+      "score": 72,
+      "lastMessage": {
+        "body": "Around 8–9k each. Want to meet at a café this weekend and then check a couple of flats?",
+        "senderId": 4,
+        "createdAt": "2026-12-03T06:57:04.291Z"
+      }
+    },
+    {
+      "id": 3,
+      "createdAt": "2026-12-03T05:57:04.289Z",
+      "user": {
+        "id": 8,
+        "name": "Sana Qureshi",
+        "age": 24,
+        "gender": "female",
+        "city": "Dehradun",
+        "area": "Clement Town",
+        "budgetMin": 7000,
+        "budgetMax": 12000,
+        "moveIn": "2027-01-06",
+        "housing": "need_room",
+        "genderPref": "any",
+        "occupation": "UX designer",
+        "bio": "Designer / dev, at home a lot. Headphones on, low drama.",
+        "interests": [
+          "Coding",
+          "Anime",
+          "Art",
+          "Gaming"
+        ],
+        "hometown": "Haridwar",
+        "languages": [
+          "Hindi",
+          "English"
+        ],
+        "workStyle": "wfh",
+        "roomType": "either",
+        "stayLength": "year",
+        "prompts": [
+          {
+            "id": "pet_peeve",
+            "answer": "Speakerphone calls during my work hours."
+          },
+          {
+            "id": "get_along",
+            "answer": "are okay with a quiet flat from 10 to 6 on weekdays."
+          }
+        ],
+        "onboarded": true,
+        "createdAt": "2026-12-03T06:57:04.291Z",
+        "photos": [],
+        "verified": {
+          "type": "work",
+          "org": "company.example",
+          "at": "2026-12-03T06:57:04.291Z"
+        },
+        "photosHidden": false
+      },
+      "score": 66,
+      "lastMessage": null
+    },
+    {
+      "id": 2,
+      "createdAt": "2026-12-02T00:57:04.289Z",
+      "user": {
+        "id": 6,
+        "name": "Meera Joshi",
+        "age": 21,
+        "gender": "female",
+        "city": "Dehradun",
+        "area": "Rajpur Road",
+        "budgetMin": 6000,
+        "budgetMax": 11000,
+        "moveIn": "2026-11-17",
+        "housing": "have_room",
+        "genderPref": "same",
+        "occupation": "B.Sc student",
+        "bio": "Up at 5:30 for a run. Quiet evenings, clean kitchen, early nights.",
+        "interests": [
+          "Yoga",
+          "Cooking",
+          "Spirituality",
+          "Running"
+        ],
+        "hometown": "Chandigarh",
+        "languages": [
+          "Hindi",
+          "English"
+        ],
+        "workStyle": "student",
+        "roomType": "private",
+        "stayLength": "long",
+        "prompts": [
+          {
+            "id": "house_rule",
+            "answer": "Dishes are done before bed. Always."
+          },
+          {
+            "id": "ideal_sunday",
+            "answer": "Farmers market at 7, then meal prep and an afternoon nap."
+          }
+        ],
+        "onboarded": true,
+        "createdAt": "2026-12-03T06:57:04.291Z",
+        "photos": [],
+        "verified": {
+          "type": "student",
+          "org": "university.example",
+          "at": "2026-12-03T06:57:04.291Z"
+        },
+        "photosHidden": false
+      },
+      "score": 64,
+      "lastMessage": {
+        "body": "I'll check the agreement draft tonight and get back to you.",
+        "senderId": 1,
+        "createdAt": "2026-12-02T03:58:52.289Z"
+      }
+    }
+  ]
+}

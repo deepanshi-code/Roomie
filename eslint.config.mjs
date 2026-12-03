@@ -28,7 +28,7 @@ export default [
   },
 
   {
-    files: ['client/src/**/*.{js,jsx}'],
+    files: ['client/src/**/*.{js,jsx}', 'client/test/**/*.{js,jsx}'],
     languageOptions: {
       globals: globals.browser,
       parserOptions: { ecmaFeatures: { jsx: true } },
@@ -38,6 +38,11 @@ export default [
       'react-hooks/rules-of-hooks': 'error',
       'react-hooks/exhaustive-deps': 'warn',
     },
+  },
+  {
+    // Client tests run in Node with a simulated browser (jsdom).
+    files: ['client/test/**/*.{js,jsx}'],
+    languageOptions: { globals: { ...globals.browser, ...globals.node } },
   },
   {
     // Vite config runs in Node.

@@ -1,0 +1,544 @@
+{
+  "received": [
+    {
+      "id": 5,
+      "direction": "received",
+      "status": "pending",
+      "note": "Hello, I am also looking near Clement Town and keep a quiet, tidy place. Would you like to look for a flat together?",
+      "createdAt": "2026-12-02T07:57:04.289Z",
+      "respondedAt": null,
+      "user": {
+        "id": 17,
+        "name": "Dev Sharma",
+        "age": 23,
+        "gender": "male",
+        "city": "Dehradun",
+        "area": "Prem Nagar",
+        "budgetMin": 6000,
+        "budgetMax": 11000,
+        "moveIn": "2026-12-31",
+        "housing": "have_room",
+        "genderPref": "any",
+        "occupation": "Startup founder",
+        "bio": "Out at work most of the day. Respectful, splits things fairly, keeps it tidy.",
+        "interests": [
+          "Photography",
+          "Fitness",
+          "Travel",
+          "Podcasts",
+          "Startups"
+        ],
+        "hometown": "Haldwani",
+        "languages": [
+          "Hindi",
+          "English"
+        ],
+        "workStyle": "hybrid",
+        "roomType": "private",
+        "stayLength": "year",
+        "prompts": [
+          {
+            "id": "get_along",
+            "answer": "like a tidy kitchen and honest conversations."
+          },
+          {
+            "id": "ideal_sunday",
+            "answer": "A short trek, laundry, and a quiet evening in."
+          }
+        ],
+        "onboarded": true,
+        "createdAt": "2026-12-03T06:57:04.291Z",
+        "photos": [],
+        "verified": null,
+        "photosHidden": false
+      },
+      "listing": {
+        "id": 17,
+        "kind": "room",
+        "title": "Private room in a 2 BHK, Prem Nagar",
+        "rent": 8500,
+        "availableFrom": "2026-12-31",
+        "roomType": "private",
+        "flatType": "2bhk",
+        "photo": null
+      },
+      "fit": 68,
+      "matchId": null
+    },
+    {
+      "id": 4,
+      "direction": "received",
+      "status": "pending",
+      "note": "Hi! Your listing sounds like my routine. I have a 2 BHK with a free room from next month. Want to have a look this weekend?",
+      "createdAt": "2026-12-02T12:57:04.289Z",
+      "respondedAt": null,
+      "user": {
+        "id": 14,
+        "name": "Tara Dobhal",
+        "age": 22,
+        "gender": "non_binary",
+        "city": "Dehradun",
+        "area": "Dalanwala",
+        "budgetMin": 6000,
+        "budgetMax": 11000,
+        "moveIn": "2027-01-19",
+        "housing": "need_room",
+        "genderPref": "any",
+        "occupation": "Fine arts student",
+        "bio": "Designer / dev, at home a lot. Headphones on, low drama.",
+        "interests": [
+          "Coding",
+          "Gaming",
+          "Pets",
+          "Art"
+        ],
+        "hometown": "Rishikesh",
+        "languages": [
+          "Hindi",
+          "English"
+        ],
+        "workStyle": "student",
+        "roomType": "either",
+        "stayLength": "year",
+        "prompts": [
+          {
+            "id": "get_along",
+            "answer": "are okay with a quiet flat from 10 to 6 on weekdays."
+          },
+          {
+            "id": "living_room",
+            "answer": "Drawing tablet, too many plants and a very sleepy cat."
+          }
+        ],
+        "onboarded": true,
+        "createdAt": "2026-12-03T06:57:04.291Z",
+        "photos": [],
+        "verified": {
+          "type": "student",
+          "org": "university.example",
+          "at": "2026-12-03T06:57:04.291Z"
+        },
+        "photosHidden": false
+      },
+      "listing": {
+        "id": 14,
+        "kind": "seeking",
+        "title": "Looking for a room near Dalanwala",
+        "rent": null,
+        "availableFrom": "2027-01-19",
+        "roomType": "shared",
+        "flatType": null,
+        "photo": null
+      },
+      "fit": 66,
+      "matchId": null
+    },
+    {
+      "id": 3,
+      "direction": "received",
+      "status": "pending",
+      "note": "Hi, saw we both prefer a calm flat. Happy to share details about rent and the area if you are interested.",
+      "createdAt": "2026-12-02T17:57:04.288Z",
+      "respondedAt": null,
+      "user": {
+        "id": 11,
+        "name": "Aditya Pant",
+        "age": 21,
+        "gender": "male",
+        "city": "Dehradun",
+        "area": "Patel Nagar",
+        "budgetMin": 7000,
+        "budgetMax": 12000,
+        "moveIn": "2026-12-01",
+        "housing": "need_room",
+        "genderPref": "any",
+        "occupation": "B.Tech student",
+        "bio": "Fun, loud, social. Not the person to ask about dish duty",
+        "interests": [
+          "Fashion",
+          "Movies",
+          "Football",
+          "Music",
+          "Dancing"
+        ],
+        "hometown": "Almora",
+        "languages": [
+          "Hindi",
+          "English",
+          "Nepali"
+        ],
+        "workStyle": "student",
+        "roomType": "private",
+        "stayLength": "short",
+        "prompts": [
+          {
+            "id": "known_for",
+            "answer": "Organising last-minute plans for everyone."
+          },
+          {
+            "id": "weekend",
+            "answer": "Friends, food and music. Rest is for Monday."
+          }
+        ],
+        "onboarded": true,
+        "createdAt": "2026-12-03T06:57:04.291Z",
+        "photos": [],
+        "verified": null,
+        "photosHidden": false
+      },
+      "listing": {
+        "id": 11,
+        "kind": "seeking",
+        "title": "Looking for a room near Patel Nagar",
+        "rent": null,
+        "availableFrom": "2026-12-01",
+        "roomType": "private",
+        "flatType": null,
+        "photo": null
+      },
+      "fit": 47,
+      "matchId": null
+    },
+    {
+      "id": 2,
+      "direction": "received",
+      "status": "pending",
+      "note": "Hello, I am also looking near Clement Town and keep a quiet, tidy place. Would you like to look for a flat together?",
+      "createdAt": "2026-12-02T22:57:04.288Z",
+      "respondedAt": null,
+      "user": {
+        "id": 5,
+        "name": "Kabir Malhotra",
+        "age": 23,
+        "gender": "male",
+        "city": "Dehradun",
+        "area": "Dalanwala",
+        "budgetMin": 6000,
+        "budgetMax": 11000,
+        "moveIn": "2026-12-23",
+        "housing": "have_room",
+        "genderPref": "any",
+        "occupation": "Software engineer",
+        "bio": "I work from home, so a quiet day-time flat matters. I have a cat.",
+        "interests": [
+          "Tech",
+          "Coding",
+          "Pets"
+        ],
+        "hometown": "Pauri",
+        "languages": [
+          "Hindi",
+          "English",
+          "Punjabi"
+        ],
+        "workStyle": "wfh",
+        "roomType": "private",
+        "stayLength": "year",
+        "prompts": [
+          {
+            "id": "living_room",
+            "answer": "Drawing tablet, too many plants and a very sleepy cat."
+          },
+          {
+            "id": "pet_peeve",
+            "answer": "Speakerphone calls during my work hours."
+          }
+        ],
+        "onboarded": true,
+        "createdAt": "2026-12-03T06:57:04.291Z",
+        "photos": [],
+        "verified": null,
+        "photosHidden": false
+      },
+      "listing": {
+        "id": 5,
+        "kind": "room",
+        "title": "Private room in a 2 BHK, Dalanwala",
+        "rent": 8500,
+        "availableFrom": "2026-12-23",
+        "roomType": "private",
+        "flatType": "2bhk",
+        "photo": null
+      },
+      "fit": 75,
+      "matchId": null
+    },
+    {
+      "id": 1,
+      "direction": "received",
+      "status": "pending",
+      "note": "Hi! Your listing sounds like my routine. I have a 2 BHK with a free room from next month. Want to have a look this weekend?",
+      "createdAt": "2026-12-03T03:57:04.288Z",
+      "respondedAt": null,
+      "user": {
+        "id": 2,
+        "name": "Ananya Rawat",
+        "age": 20,
+        "gender": "female",
+        "city": "Dehradun",
+        "area": "Sahastradhara Road",
+        "budgetMin": 4000,
+        "budgetMax": 8000,
+        "moveIn": "2027-01-04",
+        "housing": "either",
+        "genderPref": "any",
+        "occupation": "B.Tech CSE student",
+        "bio": "Up at 5:30 for a run. Quiet evenings, clean kitchen, early nights.",
+        "interests": [
+          "Meditation",
+          "Reading",
+          "Cooking",
+          "Running",
+          "Spirituality"
+        ],
+        "hometown": "Chandigarh",
+        "languages": [
+          "Hindi",
+          "English"
+        ],
+        "workStyle": "student",
+        "roomType": "either",
+        "stayLength": "long",
+        "prompts": [
+          {
+            "id": "cook_for_you",
+            "answer": "Poha and masala chai, ready before 8 am."
+          },
+          {
+            "id": "house_rule",
+            "answer": "Dishes are done before bed. Always."
+          }
+        ],
+        "onboarded": true,
+        "createdAt": "2026-12-03T06:57:04.291Z",
+        "photos": [],
+        "verified": {
+          "type": "student",
+          "org": "university.example",
+          "at": "2026-12-03T06:57:04.291Z"
+        },
+        "photosHidden": false
+      },
+      "listing": {
+        "id": 2,
+        "kind": "seeking",
+        "title": "Looking for a room near Sahastradhara Road",
+        "rent": null,
+        "availableFrom": "2027-01-04",
+        "roomType": "private",
+        "flatType": null,
+        "photo": null
+      },
+      "fit": 58,
+      "matchId": null
+    },
+    {
+      "id": 8,
+      "direction": "received",
+      "status": "accepted",
+      "note": "",
+      "createdAt": "2026-12-03T05:57:04.289Z",
+      "respondedAt": "2026-12-03T05:57:04.289Z",
+      "user": {
+        "id": 8,
+        "name": "Sana Qureshi",
+        "age": 24,
+        "gender": "female",
+        "city": "Dehradun",
+        "area": "Clement Town",
+        "budgetMin": 7000,
+        "budgetMax": 12000,
+        "moveIn": "2027-01-06",
+        "housing": "need_room",
+        "genderPref": "any",
+        "occupation": "UX designer",
+        "bio": "Designer / dev, at home a lot. Headphones on, low drama.",
+        "interests": [
+          "Coding",
+          "Anime",
+          "Art",
+          "Gaming"
+        ],
+        "hometown": "Haridwar",
+        "languages": [
+          "Hindi",
+          "English"
+        ],
+        "workStyle": "wfh",
+        "roomType": "either",
+        "stayLength": "year",
+        "prompts": [
+          {
+            "id": "pet_peeve",
+            "answer": "Speakerphone calls during my work hours."
+          },
+          {
+            "id": "get_along",
+            "answer": "are okay with a quiet flat from 10 to 6 on weekdays."
+          }
+        ],
+        "onboarded": true,
+        "createdAt": "2026-12-03T06:57:04.291Z",
+        "photos": [],
+        "verified": {
+          "type": "work",
+          "org": "company.example",
+          "at": "2026-12-03T06:57:04.291Z"
+        },
+        "photosHidden": false
+      },
+      "listing": {
+        "id": 8,
+        "kind": "seeking",
+        "title": "Looking for a room near Clement Town",
+        "rent": null,
+        "availableFrom": "2027-01-06",
+        "roomType": "private",
+        "flatType": null,
+        "photo": null
+      },
+      "fit": 66,
+      "matchId": 3
+    },
+    {
+      "id": 7,
+      "direction": "received",
+      "status": "accepted",
+      "note": "",
+      "createdAt": "2026-12-02T00:57:04.289Z",
+      "respondedAt": "2026-12-02T00:57:04.289Z",
+      "user": {
+        "id": 6,
+        "name": "Meera Joshi",
+        "age": 21,
+        "gender": "female",
+        "city": "Dehradun",
+        "area": "Rajpur Road",
+        "budgetMin": 6000,
+        "budgetMax": 11000,
+        "moveIn": "2026-11-17",
+        "housing": "have_room",
+        "genderPref": "same",
+        "occupation": "B.Sc student",
+        "bio": "Up at 5:30 for a run. Quiet evenings, clean kitchen, early nights.",
+        "interests": [
+          "Yoga",
+          "Cooking",
+          "Spirituality",
+          "Running"
+        ],
+        "hometown": "Chandigarh",
+        "languages": [
+          "Hindi",
+          "English"
+        ],
+        "workStyle": "student",
+        "roomType": "private",
+        "stayLength": "long",
+        "prompts": [
+          {
+            "id": "house_rule",
+            "answer": "Dishes are done before bed. Always."
+          },
+          {
+            "id": "ideal_sunday",
+            "answer": "Farmers market at 7, then meal prep and an afternoon nap."
+          }
+        ],
+        "onboarded": true,
+        "createdAt": "2026-12-03T06:57:04.291Z",
+        "photos": [],
+        "verified": {
+          "type": "student",
+          "org": "university.example",
+          "at": "2026-12-03T06:57:04.291Z"
+        },
+        "photosHidden": false
+      },
+      "listing": {
+        "id": 6,
+        "kind": "room",
+        "title": "Private room in a 2 BHK, Rajpur Road",
+        "rent": 8500,
+        "availableFrom": "2026-11-17",
+        "roomType": "private",
+        "flatType": "2bhk",
+        "photo": null
+      },
+      "fit": 64,
+      "matchId": 2
+    }
+  ],
+  "sent": [
+    {
+      "id": 6,
+      "direction": "sent",
+      "status": "accepted",
+      "note": "",
+      "createdAt": "2026-12-01T04:57:04.289Z",
+      "respondedAt": "2026-12-01T05:57:04.289Z",
+      "user": {
+        "id": 4,
+        "name": "Ishita Bisht",
+        "age": 22,
+        "gender": "female",
+        "city": "Dehradun",
+        "area": "Sahastradhara Road",
+        "budgetMin": 6000,
+        "budgetMax": 11000,
+        "moveIn": "2027-01-10",
+        "housing": "either",
+        "genderPref": "any",
+        "occupation": "MBA student",
+        "bio": "Pretty balanced — friendly but value my space. Weekends for treks.",
+        "interests": [
+          "Fitness",
+          "Startups",
+          "Travel",
+          "Cricket",
+          "Podcasts"
+        ],
+        "hometown": "Jaipur",
+        "languages": [
+          "Hindi",
+          "English"
+        ],
+        "workStyle": "student",
+        "roomType": "either",
+        "stayLength": "long",
+        "prompts": [
+          {
+            "id": "house_rule",
+            "answer": "Whoever finishes the milk buys the next one."
+          },
+          {
+            "id": "ideal_sunday",
+            "answer": "A short trek, laundry, and a quiet evening in."
+          }
+        ],
+        "onboarded": true,
+        "createdAt": "2026-12-03T06:57:04.291Z",
+        "photos": [],
+        "verified": {
+          "type": "student",
+          "org": "university.example",
+          "at": "2026-12-03T06:57:04.291Z"
+        },
+        "photosHidden": false
+      },
+      "listing": {
+        "id": 4,
+        "kind": "seeking",
+        "title": "Looking for a room near Sahastradhara Road",
+        "rent": null,
+        "availableFrom": "2027-01-10",
+        "roomType": "private",
+        "flatType": null,
+        "photo": null
+      },
+      "fit": 72,
+      "matchId": 1
+    }
+  ],
+  "pendingReceived": 5
+}

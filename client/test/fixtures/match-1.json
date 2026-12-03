@@ -1,0 +1,344 @@
+{
+  "match": {
+    "id": 1,
+    "createdAt": "2026-12-03T06:57:04.291Z"
+  },
+  "user": {
+    "id": 4,
+    "name": "Ishita Bisht",
+    "age": 22,
+    "gender": "female",
+    "city": "Dehradun",
+    "area": "Sahastradhara Road",
+    "budgetMin": 6000,
+    "budgetMax": 11000,
+    "moveIn": "2027-01-10",
+    "housing": "either",
+    "genderPref": "any",
+    "occupation": "MBA student",
+    "bio": "Pretty balanced — friendly but value my space. Weekends for treks.",
+    "interests": [
+      "Fitness",
+      "Startups",
+      "Travel",
+      "Cricket",
+      "Podcasts"
+    ],
+    "hometown": "Jaipur",
+    "languages": [
+      "Hindi",
+      "English"
+    ],
+    "workStyle": "student",
+    "roomType": "either",
+    "stayLength": "long",
+    "prompts": [
+      {
+        "id": "house_rule",
+        "answer": "Whoever finishes the milk buys the next one."
+      },
+      {
+        "id": "ideal_sunday",
+        "answer": "A short trek, laundry, and a quiet evening in."
+      }
+    ],
+    "onboarded": true,
+    "createdAt": "2026-12-03T06:57:04.291Z",
+    "photos": [],
+    "verified": {
+      "type": "student",
+      "org": "university.example",
+      "at": "2026-12-03T06:57:04.291Z"
+    },
+    "photosHidden": false
+  },
+  "compatibility": {
+    "score": 72,
+    "lifestyle": 85,
+    "fitsYou": 82,
+    "fitsThem": 88,
+    "interestScore": 0,
+    "sharedInterests": [],
+    "categories": [
+      {
+        "id": "schedule",
+        "label": "Schedule",
+        "score": 88
+      },
+      {
+        "id": "cleanliness",
+        "label": "Cleanliness",
+        "score": 93
+      },
+      {
+        "id": "social",
+        "label": "Social life",
+        "score": 66
+      },
+      {
+        "id": "habits",
+        "label": "Habits & food",
+        "score": 78
+      },
+      {
+        "id": "home",
+        "label": "Home & money",
+        "score": 92
+      }
+    ],
+    "strengths": [
+      {
+        "questionId": "dishes",
+        "category": "cleanliness",
+        "question": "Dirty dishes",
+        "you": "Wash them by night",
+        "them": "Wash them by night",
+        "similarity": 1,
+        "weight": 8
+      },
+      {
+        "questionId": "noise",
+        "category": "social",
+        "question": "Noise at home",
+        "you": "Music, calls and TV are normal",
+        "them": "Quiet, with headphones / soft calls",
+        "similarity": 0.67,
+        "weight": 8
+      },
+      {
+        "questionId": "bathroom",
+        "category": "schedule",
+        "question": "Morning bathroom",
+        "you": "10–20 minutes",
+        "them": "10–20 minutes",
+        "similarity": 1,
+        "weight": 3
+      }
+    ],
+    "conflicts": [
+      {
+        "questionId": "smoking",
+        "category": "habits",
+        "question": "Smoking",
+        "you": "I don't smoke and want no smoke around",
+        "them": "I smoke, but only outside",
+        "similarity": 0.33,
+        "weight": 3
+      }
+    ],
+    "breakdown": [
+      {
+        "questionId": "sleep",
+        "category": "schedule",
+        "question": "Bedtime",
+        "you": "10 pm – midnight",
+        "them": "10 pm – midnight",
+        "similarity": 1,
+        "weight": 1
+      },
+      {
+        "questionId": "wake",
+        "category": "schedule",
+        "question": "Wake-up time",
+        "you": "6 – 8 am",
+        "them": "Before 6 am",
+        "similarity": 0.67,
+        "weight": 3
+      },
+      {
+        "questionId": "homeTime",
+        "category": "schedule",
+        "question": "Time at home",
+        "you": "Some days",
+        "them": "Some days",
+        "similarity": 1,
+        "weight": 1
+      },
+      {
+        "questionId": "bathroom",
+        "category": "schedule",
+        "question": "Morning bathroom",
+        "you": "10–20 minutes",
+        "them": "10–20 minutes",
+        "similarity": 1,
+        "weight": 3
+      },
+      {
+        "questionId": "dishes",
+        "category": "cleanliness",
+        "question": "Dirty dishes",
+        "you": "Wash them by night",
+        "them": "Wash them by night",
+        "similarity": 1,
+        "weight": 8
+      },
+      {
+        "questionId": "tidiness",
+        "category": "cleanliness",
+        "question": "Shared spaces",
+        "you": "Mostly tidy",
+        "them": "Spotless",
+        "similarity": 0.67,
+        "weight": 3
+      },
+      {
+        "questionId": "chores",
+        "category": "cleanliness",
+        "question": "Chores",
+        "you": "Take turns loosely",
+        "them": "Fixed rota, written down",
+        "similarity": 0.5,
+        "weight": 0
+      },
+      {
+        "questionId": "deepClean",
+        "category": "cleanliness",
+        "question": "Deep cleaning",
+        "you": "Every week",
+        "them": "Every week",
+        "similarity": 1,
+        "weight": 3
+      },
+      {
+        "questionId": "guests",
+        "category": "social",
+        "question": "Guests",
+        "you": "A few times a month",
+        "them": "A few times a month",
+        "similarity": 1,
+        "weight": 0
+      },
+      {
+        "questionId": "overnight",
+        "category": "social",
+        "question": "Overnight guests",
+        "you": "Occasionally, with notice",
+        "them": "Often",
+        "similarity": 0.5,
+        "weight": 3
+      },
+      {
+        "questionId": "noise",
+        "category": "social",
+        "question": "Noise at home",
+        "you": "Music, calls and TV are normal",
+        "them": "Quiet, with headphones / soft calls",
+        "similarity": 0.67,
+        "weight": 8
+      },
+      {
+        "questionId": "social",
+        "category": "social",
+        "question": "Roommate relationship",
+        "you": "Polite, we keep to ourselves",
+        "them": "Friendly chats now and then",
+        "similarity": 0.67,
+        "weight": 0
+      },
+      {
+        "questionId": "lateNights",
+        "category": "social",
+        "question": "Coming home late",
+        "you": "Sometimes, on weekends",
+        "them": "Sometimes, on weekends",
+        "similarity": 1,
+        "weight": 1
+      },
+      {
+        "questionId": "smoking",
+        "category": "habits",
+        "question": "Smoking",
+        "you": "I don't smoke and want no smoke around",
+        "them": "I smoke, but only outside",
+        "similarity": 0.33,
+        "weight": 3
+      },
+      {
+        "questionId": "drinking",
+        "category": "habits",
+        "question": "Alcohol",
+        "you": "Don't drink, don't mind others",
+        "them": "Don't drink, don't mind others",
+        "similarity": 1,
+        "weight": 3
+      },
+      {
+        "questionId": "diet",
+        "category": "habits",
+        "question": "Food in the kitchen",
+        "you": "I eat non-veg sometimes",
+        "them": "I eat non-veg sometimes",
+        "similarity": 1,
+        "weight": 1
+      },
+      {
+        "questionId": "cooking",
+        "category": "habits",
+        "question": "Cooking",
+        "you": "Never — order in / mess",
+        "them": "Never — order in / mess",
+        "similarity": 1,
+        "weight": 1
+      },
+      {
+        "questionId": "groceries",
+        "category": "habits",
+        "question": "Sharing groceries",
+        "you": "Share the basics (milk, oil, spices)",
+        "them": "Share the basics (milk, oil, spices)",
+        "similarity": 1,
+        "weight": 1
+      },
+      {
+        "questionId": "pets",
+        "category": "home",
+        "question": "Pets",
+        "you": "Fine with pets",
+        "them": "Fine with pets",
+        "similarity": 1,
+        "weight": 1
+      },
+      {
+        "questionId": "bills",
+        "category": "home",
+        "question": "Splitting expenses",
+        "you": "Split roughly, settle monthly",
+        "them": "Split roughly, settle monthly",
+        "similarity": 1,
+        "weight": 3
+      },
+      {
+        "questionId": "ac",
+        "category": "home",
+        "question": "AC at night",
+        "you": "On for a few hours",
+        "them": "On for a few hours",
+        "similarity": 1,
+        "weight": 1
+      },
+      {
+        "questionId": "borrowing",
+        "category": "home",
+        "question": "Borrowing things",
+        "you": "Ask first, every time",
+        "them": "Small things are fine",
+        "similarity": 0.5,
+        "weight": 1
+      }
+    ],
+    "blockers": [],
+    "eligible": true
+  },
+  "listing": {
+    "id": 4,
+    "kind": "seeking",
+    "title": "Looking for a room near Sahastradhara Road",
+    "rent": null,
+    "deposit": null,
+    "flatType": null,
+    "roomType": "private",
+    "availableFrom": "2027-01-10",
+    "status": "active",
+    "photo": null
+  }
+}

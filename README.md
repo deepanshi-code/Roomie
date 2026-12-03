@@ -30,7 +30,7 @@ Other commands:
 
 | Command | What it does |
 |---|---|
-| `npm test` | All server tests: unit + API integration (in-memory database, see [Testing](#testing)) |
+| `npm test` | Server tests, then client tests (see [Testing](#testing)); `npm run test:server` / `npm run test:client` run one side |
 | `npm run lint` | ESLint over server, client and scripts (see [Code quality](#code-quality-lint-and-ci)) |
 | `npm run build` | Builds the React app to `client/dist` |
 | `npm start` | Runs the API; it also serves `client/dist` if built (single-origin production mode) |
@@ -186,10 +186,15 @@ rate limits are per process, and there is no password reset or login-email verif
 ## Testing
 
 ```bash
-npm test                                            # all server tests (Node's built-in test runner)
-node --test server/test/listings.test.js            # one file
+npm test                                            # server tests, then client tests
+npm run test:server                                 # server only (Node's built-in test runner)
+npm run test:client                                 # client only (Vitest)
+node --test server/test/listings.test.js            # one server file
 node --test --test-name-pattern="requests" server/test/listings.test.js   # matching test names
+npm run test:watch -w client                        # client tests, re-run on every save
 ```
+
+### Server
 
 64 tests in `server/test/`. `matching` and `agreement` are pure unit tests. The other files start the
 real Express app and Socket.IO on a random port with an in-memory database (`DB_PATH=:memory:`), and a
@@ -208,8 +213,34 @@ server.
 | `public.test.js` | The logged-out preview shows limited fields and hides small cities |
 | `security.test.js` | Security headers on API, upload and missing-file responses; the CSP script hash |
 
-**Not covered by automated tests:** the React client (no component or browser tests yet). Changes to the
-UI were checked by hand and with screenshot scripts that are not part of this repository.
+### Client
+
+22 tests in `client/test/`, with **Vitest** and **Testing Library** in a simulated browser (jsdom). They
+render the real pages inside the app's real `AuthProvider`, `SocketProvider` and router, and replace only
+the edges:
+
+- **The API:** `fetch` is swapped for a small fake server (`mockApi` in `test/helpers.jsx`). Its responses
+  start from fixtures in `test/fixtures/`, saved from the real API with the seeded demo data, so they
+  have the real shapes. Every request the page makes is recorded, so tests check what was sent (method,
+  path, body, auth header). A request with no matching route **fails the test**, even if the page
+  catches the error and carries on.
+- **The socket:** `socket.io-client` is replaced by a fake (`test/fakeSocket.js`). Tests push server
+  events into it (`serverEmits('message:new', …)`) and read what the page emitted.
+
+| File | Covers |
+|---|---|
+| `requests.test.jsx` | Requests page: list, accept (API call, badge refresh, opens the chat), decline (asks first), errors, withdraw, live new requests, empty state. Listing page: send a request with a note, length limit, refusal keeps the note, withdraw, connected state |
+| `chat.test.jsx` | Messages: yours vs theirs, Enter sends / Shift+Enter new line, blank messages, failed send keeps the text, live messages (once, right chat only), typing in both directions (throttled), scam warning only under their messages, remove connection (asks first), the other person ending it, a missing chat |
+
+**Do the tests catch real bugs?** They were checked by breaking the code on purpose, 15 different ways
+(for example: Shift+Enter sending, duplicate live messages shown twice, declining without asking, a
+request sent without its note, a wrong API URL). Every one made at least one test fail.
+
+To refresh the fixtures after an API change: reseed, start the dev server, log in as the demo account,
+and save the new responses over the files in `client/test/fixtures/` (they contain only seeded test data).
+
+**Not covered yet:** other pages (Browse, onboarding, profile, agreement), and a real-browser test of
+the whole request → accept → chat path against a running server.
 
 ---
 
@@ -222,8 +253,8 @@ UI were checked by hand and with screenshot scripts that are not part of this re
   `eslint-plugin-react` isn't used because it doesn't support ESLint 10 yet; ESLint 10 tracks JSX usage
   itself, so components used only in JSX aren't reported as unused.
 - **GitHub Actions** (`.github/workflows/ci.yml`) runs on every push to `main` and on pull requests, with
-  Node 24: `npm ci` → lint → tests → build → tests again with the built client (the server then serves
-  the app and its CSP includes the script hash, so both setups are tested). A failing step marks the
+  Node 24: `npm ci` → lint → server and client tests → build → server tests again with the built client
+  (the server then serves the app and its CSP includes the script hash, so both setups are tested). A failing step marks the
   commit with a red cross on GitHub.
 - There is no formatter (Prettier) yet; keep the existing style (2 spaces, single quotes, semicolons).
 
@@ -360,6 +391,7 @@ client/
                      inbox), Chat, Agreement, Profile, UserProfile, legal/*
     components/      ListingCard, Breakdown, ScoreRing, Layout, Avatar, ReportDialog, PromptEditor, …
     context/         AuthContext (user + questionnaire metadata), SocketContext
+  test/              Vitest + Testing Library: request and chat flows, fake API and socket, fixtures
 ```
 
 **Design decisions:**
@@ -392,8 +424,8 @@ candidate lists.
 1. **Agreement check-ins.** A monthly prompt asking "Is the agreement still working?", with an option
    to reopen specific rules. This also produces outcome data for validating the matching.
 2. **Reviews from past roommates**, a stronger trust signal than an email domain.
-3. **Client tests**: component tests (e.g. Vitest + Testing Library) for the request and chat flows, and
-   one browser test of the full request → accept → chat path in CI.
+3. **More client tests**: Browse, onboarding and the agreement page, plus one real-browser test (e.g.
+   Playwright) of the full request → accept → chat path in CI.
 
 **Business model (still open):** freemium (e.g. featured listings), verified badges, paid listings
 for PG/flat owners, or partnerships with colleges for student housing. Decide this based on who gets

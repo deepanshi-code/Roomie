@@ -15,4 +15,11 @@ export default defineConfig({
       '/socket.io': { target: API, ws: true },
     },
   },
+  // Client tests (npm test -w client): React components in a simulated browser (jsdom).
+  test: {
+    environment: 'jsdom',
+    include: ['test/**/*.test.{js,jsx}'],
+    setupFiles: ['test/setup.js'],
+    restoreMocks: true,
+  },
 });

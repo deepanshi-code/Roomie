@@ -1,0 +1,166 @@
+{
+  "user": {
+    "id": 1,
+    "email": "demo@roomie.test",
+    "name": "Demo User",
+    "age": 21,
+    "gender": "female",
+    "city": "Dehradun",
+    "area": "Clement Town",
+    "budgetMin": 5000,
+    "budgetMax": 10000,
+    "moveIn": "2026-12-14",
+    "housing": "either",
+    "genderPref": "any",
+    "showGender": true,
+    "occupation": "B.Tech student",
+    "bio": "Trying out Roomie! Tidy-ish, out at college most of the day, like a calm flat with the occasional movie night.",
+    "interests": [
+      "Music",
+      "Coding",
+      "Trekking",
+      "Movies",
+      "Cooking"
+    ],
+    "hometown": "Haldwani",
+    "languages": [
+      "Hindi",
+      "English",
+      "Kumaoni"
+    ],
+    "workStyle": "student",
+    "roomType": "private",
+    "stayLength": "year",
+    "prompts": [
+      {
+        "id": "house_rule",
+        "answer": "Clean as you go, so nobody ever argues about dishes."
+      },
+      {
+        "id": "ideal_sunday",
+        "answer": "Cooking something new, a long call home and an early night."
+      }
+    ],
+    "answers": {
+      "sleep": {
+        "value": 1,
+        "importance": 1,
+        "dealbreaker": false
+      },
+      "wake": {
+        "value": 1,
+        "importance": 2,
+        "dealbreaker": false
+      },
+      "homeTime": {
+        "value": 1,
+        "importance": 1,
+        "dealbreaker": false
+      },
+      "bathroom": {
+        "value": 1,
+        "importance": 2,
+        "dealbreaker": false
+      },
+      "dishes": {
+        "value": 1,
+        "importance": 3,
+        "dealbreaker": false
+      },
+      "tidiness": {
+        "value": 1,
+        "importance": 2,
+        "dealbreaker": false
+      },
+      "chores": {
+        "value": 1,
+        "importance": 0,
+        "dealbreaker": false
+      },
+      "deepClean": {
+        "value": 1,
+        "importance": 2,
+        "dealbreaker": false
+      },
+      "guests": {
+        "value": 1,
+        "importance": 0,
+        "dealbreaker": false
+      },
+      "overnight": {
+        "value": 1,
+        "importance": 2,
+        "dealbreaker": false
+      },
+      "noise": {
+        "value": 2,
+        "importance": 3,
+        "dealbreaker": false
+      },
+      "social": {
+        "value": 0,
+        "importance": 0,
+        "dealbreaker": false
+      },
+      "lateNights": {
+        "value": 1,
+        "importance": 1,
+        "dealbreaker": false
+      },
+      "smoking": {
+        "value": 0,
+        "importance": 2,
+        "dealbreaker": false
+      },
+      "drinking": {
+        "value": 1,
+        "importance": 2,
+        "dealbreaker": false
+      },
+      "diet": {
+        "value": 2,
+        "importance": 1,
+        "dealbreaker": false
+      },
+      "cooking": {
+        "value": 0,
+        "importance": 1,
+        "dealbreaker": false
+      },
+      "groceries": {
+        "value": 1,
+        "importance": 1,
+        "dealbreaker": false
+      },
+      "pets": {
+        "value": 1,
+        "importance": 1,
+        "dealbreaker": false
+      },
+      "bills": {
+        "value": 1,
+        "importance": 2,
+        "dealbreaker": false
+      },
+      "ac": {
+        "value": 1,
+        "importance": 1,
+        "dealbreaker": false
+      },
+      "borrowing": {
+        "value": 0,
+        "importance": 1,
+        "dealbreaker": false
+      }
+    },
+    "onboarded": true,
+    "createdAt": "2026-12-03T06:57:04.290Z",
+    "photos": [],
+    "verified": null,
+    "verifiedEmail": null,
+    "photoVisibility": "everyone",
+    "termsVersion": "2026-12-02",
+    "termsAcceptedAt": "2026-12-03T06:57:04.290Z",
+    "suspended": false
+  }
+}

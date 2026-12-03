@@ -27,7 +27,7 @@ jobs:
       - name: Lint
         run: npm run lint
 
-      - name: Server tests
+      - name: Tests (server and client)
         run: npm test
 
       - name: Build the client
@@ -37,4 +37,4 @@ jobs:
       # its security headers include the hash of the inline theme script, and unknown paths
       # fall back to index.html. Both setups must pass.
       - name: Server tests with the built client
-        run: npm test
+        run: npm run test:server
