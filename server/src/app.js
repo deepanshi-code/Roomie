@@ -24,6 +24,7 @@ import {
 } from './listingOptions.js';
 import { attachSocket } from './socket.js';
 import { securityHeaders } from './security.js';
+import { clientIpCheck } from './clientIpCheck.js';
 
 export function createApp() {
   const app = express();
@@ -35,6 +36,8 @@ export function createApp() {
   app.use(express.json({ limit: '100kb' }));
 
   app.get('/api/health', (req, res) => res.json({ ok: true }));
+  // Off by default; see clientIpCheck.js and README "Deploying".
+  if (process.env.DEBUG_CLIENT_IP === '1') app.get('/api/debug/ip', clientIpCheck);
   app.get('/api/meta', (req, res) => res.json({
     questions: QUESTIONS,
     categories: CATEGORIES,

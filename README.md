@@ -34,8 +34,10 @@ Other commands:
 | `npm run lint` | ESLint over server, client and scripts (see [Code quality](#code-quality-lint-and-ci)) |
 | `npm run build` | Builds the React app to `client/dist` |
 | `npm start` | Runs the API; it also serves `client/dist` if built (single-origin production mode) |
+| `npm run start:demo` | Adds the demo data if the database is empty, then `npm start` (used on Render) |
 
 Configuration: copy `server/.env.example` → `server/.env`. **Set `JWT_SECRET` before deploying.**
+To put a demo online, see [Deploying](#deploying-render-demo).
 The server refuses to start in production without it.
 
 ---
@@ -352,6 +354,52 @@ deliberately limited:
 
 `server/test/public.test.js` checks these rules. **Before launching for real**, add a profile setting
 so people can opt out of appearing in the public preview, and mention it in your privacy policy.
+
+---
+
+## Deploying (Render demo)
+
+`render.yaml` describes one Render web service: Express serves the API, Socket.IO and the built React
+app from the same address. It is set up for a **demo**, not for real users.
+
+**Steps (one-time):**
+1. Create a Render account at render.com and connect your GitHub account.
+2. **New → Blueprint**, choose this repository. Render reads `render.yaml` and creates the `roomie`
+   service (free plan, Singapore region, Node 24). Confirm.
+3. Wait for the first deploy (build: `npm ci --include=dev && npm run build`; start:
+   `npm run start:demo`). The address looks like `https://roomie-xxxx.onrender.com`.
+4. **Check `TRUST_PROXY` once.** Render doesn't document how many proxies sit in front of a service.
+   Open `https://<your-address>/api/debug/ip`, find your own public IP in `ifTrustProxyWere`, and set
+   the `TRUST_PROXY` environment variable to that number in the Render dashboard. Then **delete
+   `DEBUG_CLIENT_IP`** so the check is switched off. Until this is right, rate limits may treat every
+   visitor as one person (too low) or let people fake their IP (too high).
+5. Open the site, **Log in → Fill in the demo account**.
+
+**What the settings do:**
+
+| Setting | Why |
+|---|---|
+| `NODE_ENV=production` | Production mode: HTTPS-only header, no development shortcuts. The build installs dev dependencies explicitly because production mode would otherwise skip Vite. |
+| `JWT_SECRET` (generated) | Signs login tokens; Render generates a random value. The server won't start without it. |
+| `TRUST_PROXY`, `DEBUG_CLIENT_IP` | See step 4. |
+| `VITE_DEMO_LOGIN=1` | Shows "Fill in the demo account" on the log-in form. Read at **build** time; remove it and redeploy for real users. |
+| `npm run start:demo` | Adds the demo data **only if the database has no users**, then starts the server. It never touches a database that already has data. |
+
+**Limits of the free demo (be clear about these when sharing the link):**
+- **Data resets.** The free plan has no persistent disk, so accounts, chats and uploaded photos are lost
+  on every restart, redeploy or sleep, and the demo data comes back.
+- **Shared demo accounts.** The demo account and all 23 seeded people share a published password, so
+  anyone with the link can log in as them and see or send their messages. Fine for showing the project;
+  not for real people's data.
+- **Sleeps when idle.** After about 15 minutes without visitors the service sleeps; the next visit takes
+  up to about a minute.
+- **No emails.** Without `SMTP_URL`, college/work email verification codes only appear in Render's logs.
+- The contact details in `client/src/site.js` (operator, support email, grievance officer) are still
+  empty, and the policy pages say so.
+
+**For real users:** a paid persistent disk with `DB_PATH` and `UPLOAD_DIR` pointing at it (or a hosted
+database and object storage), `SMTP_URL` for email, the `site.js` details filled in, `VITE_DEMO_LOGIN`
+removed, and the plain `npm start` command.
 
 ---
 

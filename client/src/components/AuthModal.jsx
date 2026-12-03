@@ -99,9 +99,10 @@ export default function AuthModal({ initialMode = 'register', note = '', onClose
             ? <>New here? <button type="button" className="link" onClick={() => setMode('register')}>Create an account</button></>
             : <>Already have an account? <button type="button" className="link" onClick={() => setMode('login')}>Log in</button></>}
         </p>
-        {import.meta.env.DEV && (
+        {/* Development, or a demo deployment built with VITE_DEMO_LOGIN=1 (see README "Deploying"). */}
+        {(import.meta.env.DEV || import.meta.env.VITE_DEMO_LOGIN === '1') && (
           <button type="button" className="demo-btn" onClick={() => { setMode('login'); setForm({ name: '', email: 'demo@roomie.test', password: 'demo1234' }); }}>
-            Fill in the local demo account
+            {import.meta.env.DEV ? 'Fill in the local demo account' : 'Fill in the demo account'}
           </button>
         )}
       </form>

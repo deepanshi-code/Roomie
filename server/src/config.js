@@ -10,7 +10,8 @@ export const IS_PROD = process.env.NODE_ENV === 'production';
 export const PORT = Number(process.env.API_PORT) || (IS_PROD && Number(process.env.PORT)) || 4100;
 export const JWT_SECRET = process.env.JWT_SECRET || 'dev-only-insecure-secret-change-me';
 export const DB_PATH = process.env.DB_PATH || path.join(SERVER_ROOT, 'data', 'roomie.db');
-export const CLIENT_ORIGIN = process.env.CLIENT_ORIGIN || 'http://localhost:5180';
+// The site's own address. On Render, RENDER_EXTERNAL_URL is set automatically (e.g. https://roomie.onrender.com).
+export const CLIENT_ORIGIN = process.env.CLIENT_ORIGIN || process.env.RENDER_EXTERNAL_URL || 'http://localhost:5180';
 export const UPLOAD_DIR = process.env.UPLOAD_DIR || path.join(SERVER_ROOT, 'uploads');
 
 /**

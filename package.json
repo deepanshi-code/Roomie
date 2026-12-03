@@ -15,7 +15,8 @@
     "start": "npm start -w server",
     "lint": "eslint .",
     "test:server": "npm test -w server",
-    "test:client": "npm test -w client"
+    "test:client": "npm test -w client",
+    "start:demo": "npm run start:demo -w server"
   },
   "devDependencies": {
     "@eslint/js": "^10.0.1",
@@ -26,5 +27,8 @@
   },
   "overrides": {
     "ws": "^8.23.1"
+  },
+  "engines": {
+    "node": ">=22.13"
   }
 }
